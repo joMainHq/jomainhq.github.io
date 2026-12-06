@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JoMain Hero Kitar Semula</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/k27.css">
+<style>
+:root{ --b-kertas:#2F6FD6; --b-plastik:#E57F1A; --b-kaca:#8B5A2B; --b-makanan:#2E9E57; }
+/* HUD */
+.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-weight:700;font-size:18px}
+.hud .timer{min-width:64px}
+.combo{position:absolute;top:8px;right:10px;z-index:2;color:var(--ok);font-weight:800;font-size:20px}
+.hearts{white-space:nowrap;font-size:15px;letter-spacing:0}
+/* Kawasan permainan */
+.field{position:relative;height:min(52vh,380px);background:linear-gradient(var(--slot),var(--card));border:3px solid var(--ink);border-radius:22px;overflow:hidden;touch-action:manipulation}
+.field::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,#7CC36B 0 12px,#6AB55A 12px 24px)}
+.item{position:absolute;top:0;left:0;width:104px;text-align:center;will-change:transform;pointer-events:none}
+.item .e{font-size:46px;line-height:1;display:block}
+.item .l{display:inline-block;background:var(--card);border:2px solid var(--ink-soft);border-radius:999px;font-size:12px;font-weight:700;padding:1px 7px;margin-top:2px;white-space:nowrap}
+.item.lowest .l{border-color:var(--ink);background:var(--tile);color:var(--tile-ink)}
+.pop{position:absolute;font-weight:800;font-size:22px;pointer-events:none;animation:rise .8s forwards}
+.pop.ok{color:var(--ok)} .pop.no{color:var(--bad)}
+@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-50px)}}
+.msg{position:absolute;left:10px;right:10px;top:10px;text-align:center;font-weight:700;font-size:16px;background:var(--card);border:2px solid var(--bad);color:var(--bad);border-radius:12px;padding:6px 8px;animation:pop .25s}
+/* Tong */
+.bins{display:grid;gap:8px;margin-top:12px}
+.bin{border:none;border-radius:16px 16px 10px 10px;color:#fff;font-weight:700;font-size:15px;padding:10px 4px 8px;line-height:1.15;box-shadow:0 5px 0 rgba(0,0,0,.28);text-shadow:0 1px 0 rgba(0,0,0,.3);transition:transform .08s}
+.bin .i{display:block;font-size:26px;text-shadow:none}
+.bin:active,.bin.hit{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.bin.hint{outline:4px solid var(--tile);outline-offset:2px;animation:shake .45s}
+.bin.kertas{background:var(--b-kertas)} .bin.plastik{background:var(--b-plastik)} .bin.kaca{background:var(--b-kaca)} .bin.makanan{background:var(--b-makanan)}
+.keys{color:var(--ink-soft);font-size:13px;text-align:center;margin-top:8px}
+/* Kenali tong */
+.learn .row2{display:flex;gap:12px;align-items:center;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;margin-bottom:10px}
+.learn .sw{width:54px;height:62px;border-radius:12px 12px 8px 8px;display:grid;place-items:center;font-size:28px;flex:none}
+.learn b{display:block;font-size:18px}
+.learn .ex{font-size:26px;letter-spacing:4px}
+.learn small{color:var(--ink-soft);font-size:14px}
+/* Keputusan */
+.fact{background:var(--ok-bg);color:var(--ok);border-radius:16px;padding:12px 16px;font-weight:600;margin:0 auto 18px;max-width:460px;text-align:left;line-height:1.45}
+.review{max-width:460px;margin:0 auto 18px;text-align:left}
+.review h3{font-size:17px;margin:0 0 8px}
+.review div{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:2px solid var(--ink-soft);border-radius:12px;padding:6px 12px;margin-bottom:6px;font-weight:600}
+.review .tag2{color:#fff;border-radius:999px;padding:2px 10px;font-size:13px}
+.newbest{display:inline-block;background:var(--tile);color:var(--tile-ink);border-radius:999px;padding:3px 12px;font-weight:700;margin-bottom:8px;animation:pop .4s}
+</style>
+</head>
+<body>
+<a class="ck-back" href="../kedai.html">Kembali ke kedai</a>
+<main id="app"></main>
+<script>window.JM_SCOPE="tahun1";window.JM_STORE="hks-key";</script>
+<script src="../assets/ref.js"></script>
+<script src="../assets/pass.js"></script>
+<script src="../assets/demo.js"></script>
+<script src="../assets/k27.js"></script>
+<script>
+const { shuffle, pick, esc, speak, load, save } = K27;
+const app = document.getElementById("app");
+const TITLE = `<span class="t">He</span><span class="t">ro</span><span class="word">Kitar Semula</span>`;
+
+/* ===== Tong kitar semula (warna mengikut amalan di Malaysia) ===== */
+const BINS = {
+  kertas:  { name:"Kertas", col:"var(--b-kertas)", ic:"📰", warna:"biru", items:[["📰","Surat khabar"],["📦","Kotak kadbod"],["📄","Kertas"],["✉️","Sampul surat"],["🧾","Resit"],["📒","Buku latihan lama"]] },
+  plastik: { name:"Plastik & Tin", col:"var(--b-plastik)", ic:"🧴", warna:"oren", items:[["🧴","Botol plastik"],["🥤","Cawan plastik"],["🥫","Tin"],["🛍️","Beg plastik"],["🪣","Baldi plastik"]] },
+  kaca:    { name:"Kaca", col:"var(--b-kaca)", ic:"🫙", warna:"coklat", items:[["🫙","Balang kaca"],["🥛","Botol susu kaca"],["🧪","Botol kaca kecil"]] },
+  makanan: { name:"Sisa Makanan", col:"var(--b-makanan)", ic:"🍌", warna:"hijau", items:[["🍌","Kulit pisang"],["🍎","Sisa epal"],["🥚","Kulit telur"],["🍉","Kulit tembikai"],["🥬","Sayur layu"],["🍚","Sisa nasi"]] }
+};
+const LEVELS = [
+  { id:1, ic:"🌱", name:"Tahap 1: Mudah", d:"2 tong: kertas dan plastik", bins:["kertas","plastik"], spawn:[2300,1500], fall:[6500,4600] },
+  { id:2, ic:"🌳", name:"Tahap 2: Sederhana", d:"3 tong: tambah sisa makanan", bins:["kertas","plastik","makanan"], spawn:[2100,1300], fall:[6000,4000] },
+  { id:3, ic:"🦸", name:"Tahap 3: Hero", d:"4 tong, lebih laju!", bins:["kertas","plastik","kaca","makanan"], spawn:[1900,1050], fall:[5500,3400] }
+];
+const ROUND_MS = 60000, LIVES = 5;
+const FACTS = [
+  "Kertas yang dikitar semula boleh dijadikan kertas baharu. Lebih sedikit pokok perlu ditebang.",
+  "Botol plastik mengambil masa beratus-ratus tahun untuk reput di dalam tanah.",
+  "Tin aluminium boleh dikitar semula berulang-ulang kali.",
+  "Sisa makanan boleh dijadikan baja kompos untuk menyuburkan pokok.",
+  "Kaca boleh dicairkan dan dijadikan botol baharu.",
+  "Sebelum dikitar semula, bilas botol dan tin supaya bersih.",
+  "Kurangkan, Guna Semula, Kitar Semula: tiga cara menjaga bumi."
+];
+
+let S = {}, G = null;
+
+/* ===================== MENU ===================== */
+function home(){
+  stopGame();
+  const best = load("k27-hks-best", {});
+  app.innerHTML = `
+    <span class="badge27">Kurikulum 2027 · Alam Sekitar</span>
+    <h1 class="title" aria-label="Hero Kitar Semula">${TITLE}</h1>
+    <p class="lede">Sampah jatuh dari langit! Ketik tong yang betul sebelum sampah jatuh ke rumput. Jadi Hero Kitar Semula dalam 60 saat.</p>
+    <div class="modes">
+      <button class="mode" data-act="learn"><span class="ic">📚</span><span class="tx"><b>Kenali Tong</b><span class="d">Tong mana untuk sampah apa?</span></span></button>
+      ${LEVELS.map(L=>`<button class="mode" data-act="start" data-lv="${L.id}"><span class="ic">${L.ic}</span><span class="tx"><b>${L.name}</b><span class="d">${L.d}</span></span><span class="best">🏆 ${best[L.id]||0}</span></button>`).join("")}
+    </div>
+    <footer>Mengikut fokus Kurikulum 2027: isu alam sekitar dan kelestarian.</footer>`;
+}
+function learn(){
+  app.innerHTML = `<div class="learn">
+    <div class="bar"><button class="ghost" data-act="home">Kembali</button><span></span><div class="score">${K27.soundBtn()}</div></div>
+    <h2 style="margin:4px 0 12px">Kenali tong kitar semula</h2>
+    ${Object.entries(BINS).map(([k,b])=>`<div class="row2"><span class="sw" style="background:${b.col}">${b.ic}</span>
+      <span><b>${esc(b.name)} <small>(tong ${b.warna})</small></b><span class="ex">${b.items.map(i=>i[0]).join("")}</span><br><small>${b.items.map(i=>esc(i[1])).join(", ")}</small></span></div>`).join("")}
+    <div class="fact">💡 Bilas botol dan tin sebelum dibuang ke dalam tong kitar semula.</div>
+    <button class="next" data-act="start" data-lv="1">Jom main!</button></div>`;
+  speak("Tong biru untuk kertas. Tong oren untuk plastik dan tin. Tong coklat untuk kaca. Tong hijau untuk sisa makanan.");
+}
+
+/* ===================== PERMAINAN ===================== */
+function start(lv){
+  stopGame();
+  const L = LEVELS[lv-1];
+  S = { lv, L, score:0, combo:0, best:0, ok:0, wrong:0, lives:LIVES, mistakes:[], t0:0, elapsed:0 };
+  app.innerHTML = `
+    <div class="hud"><button class="ghost" data-act="home">Keluar</button>
+      <span class="timer" id="tm">⏱️ 60</span>
+      <span class="hearts" id="hp"></span><span id="sc">⭐ 0</span></div>
+    <div class="field" id="field"><span class="combo" id="cb"></span><div class="msg" id="go" style="border-color:var(--ok);color:var(--ok)">Bersedia... Mula!</div></div>
+    <div class="bins" style="grid-template-columns:repeat(${L.bins.length},1fr)">${L.bins.map((k,i)=>`<button class="bin ${k}" data-act="bin" data-k="${k}"><span class="i">${BINS[k].ic}</span>${esc(BINS[k].name)}</button>`).join("")}</div>
+    <p class="keys">Ketik tong untuk sampah yang paling bawah. Papan kekunci: ${L.bins.map((k,i)=>`${i+1} = ${BINS[k].name}`).join(", ")}</p>`;
+  hud();
+  const pool = L.bins.flatMap(k=>BINS[k].items.map(it=>({ e:it[0], name:it[1], bin:k })));
+  G = { items:[], pool, bag:[], last:0, nextSpawn:600, raf:0, running:true, field:document.getElementById("field"), seq:0 };
+  setTimeout(()=>{ const g = document.getElementById("go"); g && g.remove(); }, 900);
+  S.t0 = performance.now(); G.last = S.t0;
+  G.raf = requestAnimationFrame(loop);
+  speak("Mula!");
+}
+function stopGame(){ if(G){ G.running = false; cancelAnimationFrame(G.raf); } G = null; }
+function nextFromBag(){ if(!G.bag.length) G.bag = shuffle(G.pool); return G.bag.pop(); }
+function lerp(a,b,t){ return a + (b-a)*Math.min(1,Math.max(0,t)); }
+
+function spawn(){
+  const it = nextFromBag(), fw = G.field.clientWidth;
+  const el = document.createElement("div");
+  el.className = "item"; el.innerHTML = `<span class="e">${it.e}</span><span class="l">${esc(it.name)}</span>`;
+  // elak bertindih dengan item lain yang baru muncul
+  let x, tries = 0;
+  do { x = 2 + Math.random()*Math.max(0, fw-110); } while(tries++<8 && G.items.some(o=>o.y<90 && Math.abs(o.x-x)<100));
+  const prog = S.elapsed/ROUND_MS;
+  G.items.push({ ...it, el, x, y:-70, dur:lerp(S.L.fall[0], S.L.fall[1], prog), id:++G.seq });
+  G.field.appendChild(el);
+}
+function loop(now){
+  if(!G || !G.running) return;
+  const dt = Math.min(64, now - G.last); G.last = now;
+  S.elapsed += dt;
+  const fh = G.field.clientHeight - 16 - 70; // tinggi sebelum rumput
+  G.nextSpawn -= dt;
+  if(G.nextSpawn<=0 && G.items.length<4){ spawn(); G.nextSpawn = lerp(S.L.spawn[0], S.L.spawn[1], S.elapsed/ROUND_MS); }
+  if(!G.items.length && G.nextSpawn>400) G.nextSpawn = 400;
+  for(const o of [...G.items]){
+    o.y += (fh+70)/o.dur*dt;
+    if(o.y >= fh){ dropped(o); continue; }
+    o.el.style.transform = `translate(${o.x}px,${o.y}px)`;
+  }
+  markNext();
+  const left = Math.max(0, Math.ceil((ROUND_MS - S.elapsed)/1000));
+  const tm = document.getElementById("tm"); if(tm) tm.textContent = `⏱️ ${left}`;
+  if(S.elapsed>=ROUND_MS || S.lives<=0) return endGame();
+  G.raf = requestAnimationFrame(loop);
+}
+function lowest(){ return G.items.reduce((a,o)=>!a||o.y>a.y?o:a, null); }
+function markNext(){ const n = lowest(); G.items.forEach(o=>o.el.classList.toggle("lowest", o===n)); }
+function removeItem(o){ G.items = G.items.filter(x=>x!==o); o.el.remove(); }
+function popText(o, txt, cls){
+  const p = document.createElement("div"); p.className = `pop ${cls}`; p.textContent = txt;
+  p.style.left = (o.x+20)+"px"; p.style.top = Math.max(0,o.y)+"px"; G.field.appendChild(p); setTimeout(()=>p.remove(), 800);
+}
+function flashMsg(t){
+  const old = document.getElementById("msgbox"); old && old.remove();
+  const m = document.createElement("div"); m.className = "msg"; m.id = "msgbox"; m.textContent = t; G.field.appendChild(m);
+  clearTimeout(G.msgT); G.msgT = setTimeout(()=>m.remove(), 1800);
+}
+function hintBin(k){ const b = app.querySelector(`.bin.${k}`); if(b){ b.classList.add("hint"); setTimeout(()=>b.classList.remove("hint"), 900); } }
+
+function binTap(k){
+  if(!G || !G.running) return;
+  const btn = app.querySelector(`.bin.${k}`); btn && (btn.classList.add("hit"), setTimeout(()=>btn.classList.remove("hit"), 120));
+  const o = lowest(); if(!o) return;
+  if(o.bin===k){
+    S.combo++; S.best = Math.max(S.best, S.combo); S.ok++;
+    const mult = Math.min(5, 1 + Math.floor(S.combo/3));
+    S.score += 10*mult; popText(o, `+${10*mult}`, "ok");
+    K27.tone([523 + Math.min(S.combo,8)*40]);
+  } else {
+    S.combo = 0; S.wrong++; S.lives--;
+    S.mistakes.push(o);
+    popText(o, "✗", "no"); hintBin(o.bin); K27.bad();
+    const msg = `${o.name} masuk tong ${BINS[o.bin].warna} (${BINS[o.bin].name})`;
+    flashMsg(msg); speak(msg);
+  }
+  removeItem(o); hud();
+}
+function dropped(o){
+  S.combo = 0; S.lives--; S.mistakes.push(o);
+  popText(o, "💥", "no"); hintBin(o.bin); K27.bad();
+  flashMsg(`Alamak! ${o.name} jatuh. Tong ${BINS[o.bin].warna}, ya.`);
+  removeItem(o); hud();
+}
+function hud(){
+  const hp = document.getElementById("hp"); if(hp) hp.innerHTML = "❤️".repeat(Math.max(0,S.lives)) + `<span style="opacity:.25">${"❤️".repeat(LIVES-Math.max(0,S.lives))}</span>`;
+  const sc = document.getElementById("sc"); if(sc) sc.textContent = `⭐ ${S.score}`;
+  const cb = document.getElementById("cb"); if(cb) cb.textContent = S.combo>=3 ? `🔥 x${Math.min(5,1+Math.floor(S.combo/3))}` : "";
+}
+function endGame(){
+  stopGame();
+  const best = load("k27-hks-best", {}), isBest = S.score > (best[S.lv]||0);
+  if(isBest){ best[S.lv] = S.score; save("k27-hks-best", best); }
+  const total = S.ok + S.mistakes.length, acc = total ? Math.round(S.ok/total*100) : 0;
+  // Bintang: ketepatan + bilangan sampah diasingkan (supaya tidak dapat 3 bintang dengan 1 jawapan sahaja)
+  const stars = acc>=90 && S.ok>=10 ? 3 : acc>=70 && S.ok>=6 ? 2 : S.ok>0 ? 1 : 0;
+  const seen = new Set(), rev = S.mistakes.filter(m=>!seen.has(m.name) && seen.add(m.name)).slice(0,5);
+  const title = S.lives<=0 ? "Hati sudah habis!" : "Masa tamat!";
+  const msg = acc>=90 ? "Hebat! Kamu memang Hero Kitar Semula! 🦸" : acc>=60 ? "Bagus! Bumi berterima kasih kepada kamu. 🌍" : "Teruskan berlatih. Lihat semula tong di bawah, ya.";
+  app.innerHTML = `<div class="result">
+    ${isBest && S.score>0 ? `<span class="newbest">🏆 Rekod baharu!</span>` : ""}
+    ${K27.starsHTML(stars)}
+    <h2>${title} ⭐ ${S.score}</h2><p>${msg}</p>
+    <div class="triad"><div>✅ Betul<b>${S.ok}</b></div><div>🎯 Ketepatan<b>${acc}%</b></div><div>🔥 Kombo terbaik<b>${S.best}</b></div></div>
+    ${rev.length ? `<div class="review"><h3>Ingat semula:</h3>${rev.map(m=>`<div><span>${m.e} ${esc(m.name)}</span><span class="tag2" style="background:${BINS[m.bin].col}">${esc(BINS[m.bin].name)}</span></div>`).join("")}</div>` : ""}
+    <div class="fact">💡 Tahukah kamu? ${esc(pick(FACTS))}</div>
+    <div class="row"><button class="next" data-act="start" data-lv="${S.lv}" style="margin:0">Main lagi</button>
+    <button class="ghost" data-act="home" style="font-size:18px;padding:12px 22px">Pilih tahap</button></div></div>`;
+  acc>=90 ? K27.fanfare() : K27.good();
+}
+
+/* ===================== INTERAKSI ===================== */
+app.addEventListener("pointerdown", e=>{ const b = e.target.closest("[data-act=bin]"); if(b){ e.preventDefault(); binTap(b.dataset.k); } });
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const a = b.dataset.act;
+  if(a==="bin" && e.detail===0) return binTap(b.dataset.k); // papan kekunci (Enter/Space)
+  if(a==="home") return home();
+  if(a==="learn") return learn();
+  if(a==="start") return start(+b.dataset.lv);
+  if(a==="sound"){ K27.toggleSound(); return learn(); }
+});
+document.addEventListener("keydown", e=>{
+  if(!G || !S.L) return;
+  const i = parseInt(e.key,10) - 1;
+  if(i>=0 && i<S.L.bins.length){ e.preventDefault(); binTap(S.L.bins[i]); }
+});
+document.addEventListener("visibilitychange", ()=>{ // jeda bila tab disembunyikan
+  if(!G) return;
+  if(document.hidden){ G.running = false; cancelAnimationFrame(G.raf); }
+  else if(!G.running){ G.running = true; G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
+});
+
+K27.boot({ title:"Hero Kitar Semula", titleHTML:TITLE, salt:"hks-v1", store:"hks-key", placeholder:"HKS-XXXX-XXXX",
+  wa:"Salam, saya nak beli JoMain Hero Kitar Semula.", hashes:["cc0fb6a9ab08147d797c69c7d004300ba5cbf2be6c845712d501fb0d973ea770", "9cbdbb806fe3740904232f3a0a39e1c1b774caf947acdf0618c51ef190a9ba0c", "d983dce7a1fc0673d66523abb05639b4a7899beaaddab07341278ec2b93a12ad", "98197c9721f8fd6515ee5416b49dcf3ce16a60a8c0d0dd7af2988aa4bf4443ee", "dec304f576fb31c46cce29596563c8a0b70ea32b691f21bd8b6cf90e4f3d0363", "5ee922a29189a0b1dc527c0880c8b3ffd1a5185894c4a8d273dc73eb29658340", "e3d7ff44a2b9d3059d9b1e603ccf2764538d1cdb9114f9aa8507cfa2ad9dc5f2", "20fe7442be962a495a5e3f27cbad54ad645c12d33b8cd7fccd478cd4807528b5", "945dfb3ca23b724e6dcd3e0b549c46455293bb14fd2f129cc5b7bc7c928b2023", "0a1d8477db098e44f02f00484c13517120ae78de972d8644394e6aa9a220d0d0", "c8784039f63d08e61a30721da9a86f620f8641afe7d53fbd05d4e98bc9fd6045", "2e63930c6146be8735a1e039aef24c54986da3abeced4b740491f38468e8551f", "bb5317e1a5d7c7fe60b8b93c4188492e407e6a58cc5bdbb7429c1f7880b276fc", "badaa7aeb91ff0272bcfafbdbfb6f0ccf390d0f79e07d0b5ca701d22e0e729f4", "6a1f3bad2f18544eec3dc9a02695f0412cd9a9eb41e0931850b8e6e6ee827140", "879e5177856a150dd4f693e41719f384a74f58f7a399734588f18bc3ad4b5a33", "b7709e90232e01f6597e95a36bbfa9a4decb0a5a9c36001589c4dc643269543e", "a920ced853fcc91bcdbe486b06307e1b9fd89058e1b96effac60ddbf2eef8ad7", "8bb6d62a013e7b87128f906df8966acdb0a415f08395308471230404892b708e", "3b2d5f070e7bf07b7ac05bd1ea9eaedbd0a46ad425f67050cef7a358f8bfe690", "395722b1c40303966da01f880d29432b3c64a54da02d6836f1d6b9c391232e56", "d3dd13e755f63e29c1ba48d42de20fc081a64eefb639552134d862dd1d79338a", "b85fb500b3d52b24deeb605882cf36e720314338674a3ed6453dd6a271ea6188", "f360d6915fce31432147a90ffecc4df9b6a3b026b364ea2a8a5f41bd9a676149", "bada8514b2c4ff2f537740da1f7e74ad90c189a41cd7e76a448b41fddd0245ef", "b578c339e88b71b93caf6f6989d01f784ee3194e9bd73f898d7e5cd13389f853", "84ed6cbb44c87e572dabba3902ac8651fcf0fdfe1bc7aa1814d77f6e50782000", "aec39d3cafc4627e0506825ed5b9dc76ce3bc61791fcf59d030f9061de1e21db", "be2e6b170e174b94764cdc8ec4df657ee3961f2544908d7417fed829d12cb444", "a79dd69eee1bf3339ba84c4de5953d95cc8608583d22522868581ecdf9f65b1c", "c25d2d69b42092fc683629abc04d515a13341a1d655365a675ac89e9b988b6e0", "1f3a7bce22fa6a81aec1c5b316dc8cefb94aa90f289cce02ccf4080edb110ca4", "76798db58dd7b4fb7a2427c79ee43b908e0bc386b1367008963b3b7bcd307c54", "75bbe36d7b8418d85fed07394125e26f6397204a667b20a23d6f4ee13ccffa12", "7e4ff4b1992ffeeb97c7b915d5d659728cea225e7923ccef735a065b1e2cf7cf", "323eabeba93e173643de8ec226e6ecc515802abaff807bd2024ded6a4ff1568a", "c4ab216ba6238624328e9c195a9baa37fdd66ddf0795d54df7336daea7cf9c45", "3cd44d5259d559a59bbd87b42859f82f2bc179d8c4ec147aed570c3d06bbd2b7", "a8093c21f835ec0ab6a9d33326b152af2aaae64f455f4cdd87e263f2f2b0d4ba", "80bff30d9a5eb760d8673bb0614533f496238721e33a99d083ae71358ff73e64", "ba92ef1542c5430708a33448515e2a1a07f013fd3e8b2a5becefe4dd97339425", "7fcb5fb33ce5be5b89f7898e49a84082c969cc2cc6e16413457bda691616d649", "4ea834aec6ae7be765e7a69b564b4fa16d8984ccd655319d5374cbaf5201a331", "1131c226e050ca59641cf1e6417826a950622117769fec7e9db7589c0c958365", "e71523c7ee56067f5d37083bf8044e1dcb94387e34ed97f31b3ab94944363c6d", "82da1f88f2554c53044c1f8ca222fb031c28d9325b4d2ee8023dadd497472911", "714f5a9898c50e3f0e123e252e504be6dbbfbf2b4a9fb01b0477a4b1238ad210", "aab663a4241fe41f3581b9fd7c8da915888197c65795c38f31210753e20d1a36", "bd49ab660b2f4e6987101738400512d01be80c194663df2c8079b54e3cd6ab19", "44aa5bde7bd88f3f1a02d534437ed28902f6c583f95f6428a5ad10f35aa04593"] }, home);
+</script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JoMain Pasar Malam Kira-Kira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/k27.css">
+<style>
+.cust{display:flex;gap:12px;align-items:flex-start;text-align:left}
+.cust .face{font-size:52px;line-height:1;flex:none}
+.bubble{flex:1;background:var(--slot);border-radius:4px 18px 18px 18px;padding:10px 14px;font-size:19px;font-weight:600;line-height:1.4}
+.bubble .who{display:block;color:var(--ink-soft);font-size:14px;font-weight:600}
+.count{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:300px;margin:12px auto 0;font-size:clamp(26px,8vw,36px)}
+.goods{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.good{background:var(--slot);border-radius:14px;padding:8px 12px;text-align:center;min-width:88px}
+.good .e{font-size:42px;display:block;line-height:1.2}
+.good .p{font-weight:700;font-size:20px}
+.good .nm{font-size:13px;color:var(--ink-soft);display:block}
+.plus{font-size:28px;align-self:center;font-weight:700}
+.line{display:flex;justify-content:space-between;gap:10px;font-size:20px;font-weight:600;padding:6px 4px;border-bottom:2px dashed var(--line)}
+.line b{font-family:"Andika",sans-serif}
+.line.hi b{color:var(--ok)}
+/* Duit */
+.wallet{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.money{border:none;font-family:"Andika",sans-serif;font-weight:700;color:#fff;transition:transform .08s;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.money:active{transform:translateY(3px)}
+.money.note{width:96px;height:52px;border-radius:8px;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.25), inset 0 0 0 3px rgba(255,255,255,.35)}
+.money.coin{width:58px;height:58px;border-radius:50%;font-size:15px;line-height:1.05;box-shadow:0 4px 0 rgba(0,0,0,.25), inset 0 0 0 3px rgba(255,255,255,.45);color:#3a2c00;text-shadow:none}
+.rm1{background:#3B6FD8}.rm5{background:#2E9E57}.rm10{background:#D2453B}.rm20{background:#E58A1F}.rm50{background:#138A8A}
+.s50,.s20{background:#D9B640}.s10{background:#C0C4CC}
+.tray{min-height:84px;border:3px dashed var(--ink-soft);border-radius:16px;background:var(--slot);padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.tray.ok{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+.tray.no{animation:shake .45s}
+.tray .empty{color:var(--ink-soft);font-size:16px}
+.tray .money.note{width:80px;height:44px;font-size:17px}
+.tray .money.coin{width:48px;height:48px;font-size:13px}
+.total{text-align:center;font-size:20px;font-weight:600;margin:10px 0 0}
+.total b{font-family:"Andika",sans-serif;font-size:26px}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.acts .next{margin:0}
+/* Bajet */
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.pick{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:8px 4px;box-shadow:0 4px 0 var(--ink)}
+.pick .e{font-size:38px;display:block}
+.pick .p{font-family:"Andika",sans-serif;font-weight:700;font-size:20px}
+.pick.on{background:var(--tile);color:var(--tile-ink);border-color:var(--tile-edge);box-shadow:0 4px 0 var(--tile-edge)}
+.adab{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px;text-align:center}
+.adab .face{font-size:64px}
+.adab .sit{font-size:20px;font-weight:600;margin:8px 0 4px;line-height:1.4}
+.adab .lbl{display:inline-block;background:var(--bad-bg);color:var(--bad);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.opts.one .opt{font-size:20px;font-family:"Fredoka",sans-serif;font-weight:600;text-align:left;padding:12px 16px}
+</style>
+</head>
+<body>
+<a class="ck-back" href="../kedai.html">Kembali ke kedai</a>
+<main id="app"></main>
+<script>window.JM_SCOPE="tahun1";window.JM_STORE="pmk-key";</script>
+<script src="../assets/ref.js"></script>
+<script src="../assets/pass.js"></script>
+<script src="../assets/demo.js"></script>
+<script src="../assets/k27.js"></script>
+<script>
+const { shuffle, rand, pick, esc, speak, load, save } = K27;
+const app = document.getElementById("app");
+const TITLE = `<span class="t">Pa</span><span class="t">sar</span><span class="word">Malam Kira-Kira</span>`;
+const ROUNDS = 8, ADAB_AT = 5;
+
+/* ===== Barang pasar malam: nama, gambar, harga (RM) ===== */
+const ITEMS = [["Sate","🍢",1],["Kuih","🍡",1],["Air tebu","🥤",2],["Pisang goreng","🍌",2],["Belon","🎈",2],["Jagung","🌽",3],
+  ["Aiskrim","🍦",3],["Air kelapa","🥥",4],["Keropok lekor","🍤",4],["Mi goreng","🍜",5],["Tembikai","🍉",6],["Roti john","🥖",6],
+  ["Ayam goreng","🍗",7],["Patung","🧸",9]];
+const CUSTOMERS = [["Mak Cik Siti","🧕"],["Ah Meng","👨🏻"],["Uncle Raju","👨🏾"],["Kak Tiara","👩🏽"],["Pak Gadoh","👴🏽"],["Mei Ling","👧🏻"],["Arjun","👦🏾"],["Nenek Kiah","👵"]];
+/* duit dalam sen */
+const MONEY = [[5000,"RM50","note rm50"],[2000,"RM20","note rm20"],[1000,"RM10","note rm10"],[500,"RM5","note rm5"],[100,"RM1","note rm1"],[50,"50<br>sen","coin s50"],[20,"20<br>sen","coin s20"],[10,"10<br>sen","coin s10"]];
+const fmt = s => s%100 ? `RM${(s/100).toFixed(2)}` : `RM${s/100}`;
+const say$ = s => { const r = Math.floor(s/100), c = s%100; return (r?`${r} ringgit`:"") + (r&&c?" ":"") + (c?`${c} sen`:""); };
+
+const LEVELS = [
+  { id:1, ic:"🍢", name:"Tahap 1: Kira barang", d:"Kira barang hingga 20" },
+  { id:2, ic:"🧾", name:"Tahap 2: Jumlah harga", d:"Tambah harga dua barang" },
+  { id:3, ic:"👛", name:"Tahap 3: Bayar tepat", d:"Pilih wang ringgit dan sen" },
+  { id:4, ic:"🔄", name:"Tahap 4: Beri baki", d:"Tolak untuk kira baki" },
+  { id:5, ic:"🎯", name:"Tahap 5: Bajet saya", d:"Belanja tepat ikut bajet" }
+];
+
+/* ===== Situasi nilai murni (jujur, amanah, berkongsi) ===== */
+const VALUES = [
+  [c=>`${c} tersilap bayar RM10 lebih.`, "Pulangkan duit lebih itu 😊", ["Simpan duit itu 🤫","Diam sahaja 😶"], "Duit itu bukan milik kita. Orang yang jujur akan memulangkannya."],
+  [c=>`Kamu nampak RM1 jatuh dari poket ${c}.`, "Ambil dan pulangkan kepada pemiliknya 😊", ["Masukkan dalam poket sendiri 🤫","Pijak sahaja 😶"], "Barang yang dijumpai mesti dipulangkan. Itu sikap amanah."],
+  [c=>`${c} lupa mengambil baki duitnya.`, "Panggil dan beri baki itu 😊", ["Simpan baki itu 🤫","Biarkan sahaja 😶"], "Baki itu hak pelanggan. Kita mesti jujur."],
+  [c=>`Kawan kamu tiada duit untuk membeli kuih.`, "Kongsi kuih saya dengan dia 😊", ["Makan di depannya 😝","Ketawakan dia 😆"], "Berkongsi membuatkan kawan gembira. Cuba lagi."]
+];
+
+let S = {};
+
+function home(){
+  const best = load("k27-pm-best", {}), d = K27.diag();
+  app.innerHTML = `
+    <span class="badge27">Kurikulum 2027 · Numerasi + Kemahiran Hidup</span>
+    <h1 class="title" aria-label="Pasar Malam Kira-Kira">${TITLE}</h1>
+    <p class="lede">Jom berniaga di pasar malam! Kira barang, tambah harga, bayar dengan wang Malaysia dan beri baki yang betul.</p>
+    <div class="modes">${LEVELS.map(L=>{
+      const rec = d && d.rec && d.rec.pasar===L.id;
+      return `<button class="mode ${rec?"rec":""}" data-act="start" data-lv="${L.id}"><span class="ic">${L.ic}</span>
+        <span class="tx"><b>${L.name}</b><span class="d">${L.d}</span>${rec?`<span class="tag">Disyorkan oleh Ujian 3M</span>`:""}</span>
+        ${K27.starsHTML(best[L.id]||0,"best")}</button>`; }).join("")}</div>
+    <footer>${d?"Keputusan Ujian 3M terakhir digunakan untuk mengesyorkan tahap.":`Belum ambil <a href="diagnostik-3m.html" style="color:var(--ink);font-weight:700">Ujian 3M</a>? Ujian itu akan mengesyorkan tahap yang sesuai.`}</footer>`;
+}
+
+/* ===================== SOALAN ===================== */
+function numOpts(ans, lo, hi, spread=[1,2]){
+  const s = new Set([ans]); let g = 0;
+  while(s.size<4 && g++<60){ const v = ans + pick(spread)*(Math.random()<.5?-1:1); if(v>=lo && v<=hi) s.add(v); }
+  for(let v=lo; s.size<4; v++) s.add(v);
+  return shuffle([...s]);
+}
+function makeRound(lv, k){
+  const [cn, cf] = CUSTOMERS[k % CUSTOMERS.length];
+  if(lv===1){
+    const it = pick(ITEMS), n = rand(k<4?5:10, k<4?12:20);
+    return { cn, cf, kind:"opts", say:`${cn} mahu beli ${it[0]}. Kira, ada berapa?`, text:`Ada berapa ${it[0].toLowerCase()} di gerai?`,
+      body:`<div class="count">${Array(n).fill(`<span>${it[1]}</span>`).join("")}</div>`, ask:"Kira. Ada berapa semuanya?", opts:numOpts(n,1,20), ans:n, show:x=>x };
+  }
+  if(lv===2){
+    const [a,b] = shuffle(ITEMS).slice(0,2), t = a[2]+b[2];
+    return { cn, cf, kind:"opts", say:`${cn} beli ${a[0]} ${a[2]} ringgit dan ${b[0]} ${b[2]} ringgit. Berapa jumlahnya?`, text:"Saya beli dua barang ini. Berapa jumlahnya?",
+      body:`<div class="goods">${good(a)}<span class="plus">+</span>${good(b)}</div>`, ask:"Berapa jumlah harga?", opts:numOpts(t,2,20).map(x=>x), ans:t, show:x=>`RM${x}` };
+  }
+  if(lv===3){
+    // Pusingan awal: satu barang, ringgit sahaja. Kemudian: harga ada sen. Akhir: dua barang.
+    const n = k>=6 ? 2 : 1, its = shuffle(ITEMS).slice(0,n);
+    const prices = its.map(it => it[2]*100 + (k>=4 ? pick([0,50,50,20,30]) : 0));
+    const price = prices.reduce((a,b)=>a+b,0);
+    const names = its.map(it=>it[0].toLowerCase()).join(" dan ");
+    return { cn:"Kamu", cf:"🙋", kind:"pay", target:price, say:`Jumlahnya ${say$(price)}. Pilih duit untuk bayar tepat.`,
+      text:`Kamu mahu beli ${names}. ${n>1?"Jumlahnya":"Harganya"} <b>${fmt(price)}</b>. Bayar dengan duit yang tepat.`,
+      body:`<div class="goods">${its.map((it,i)=>goodP(it, prices[i])).join('<span class="plus">+</span>')}</div>`,
+      wallet: price%100 ? [1000,500,100,50,20,10] : [1000,500,100] };
+  }
+  if(lv===4){
+    // Pusingan awal: satu barang, bayar RM5/RM10. Kemudian: dua barang, bayar RM10/RM20.
+    const n = k>=5 ? 2 : 1, its = shuffle(ITEMS).slice(0,n);
+    const price = its.reduce((a,it)=>a+it[2]*100,0);
+    const paid = price<500 ? pick([500,1000]) : price<1000 ? pick([1000,2000]) : 2000;
+    const change = paid - price;
+    const names = its.map(it=>it[0].toLowerCase()).join(" dan ");
+    return { cn, cf, kind:"pay", target:change, say:`Jumlah ${say$(price)}. ${cn} beri ${say$(paid)}. Berapa baki?`,
+      text:`Saya beli ${names}. Jumlahnya <b>${fmt(price)}</b>. Saya beri <b>${fmt(paid)}</b>. Berapa baki saya?`,
+      body:`<div class="goods">${its.map(it=>goodP(it, it[2]*100)).join('<span class="plus">+</span>')}<span class="plus">💵</span><div class="good"><span class="e">${moneyBtn(paid,"none")}</span><span class="nm">dibayar</span></div></div>`,
+      ask:"Pilih duit untuk baki.", wallet:[1000,500,100] };
+  }
+  // Tahap 5: bajet
+  let chosen, budget, g = 0;
+  do { chosen = shuffle(ITEMS).slice(0, k<4?2:3); budget = chosen.reduce((s,x)=>s+x[2],0); } while((budget>20 || budget<5) && g++<50);
+  const others = shuffle(ITEMS.filter(x=>!chosen.includes(x))).slice(0, 6-chosen.length);
+  return { cn:"Kamu", cf:"🙋", kind:"budget", budget, shelf:shuffle([...chosen, ...others]), say:`Kamu ada ${budget} ringgit. Pilih barang yang jumlahnya tepat ${budget} ringgit.`,
+    text:`Kamu ada <b>RM${budget}</b>. Pilih barang yang jumlahnya <b>tepat RM${budget}</b>.`, body:"" };
+}
+const good = it => `<div class="good"><span class="e">${it[1]}</span><span class="p">RM${it[2]}</span><span class="nm">${esc(it[0])}</span></div>`;
+const goodP = (it, p) => `<div class="good"><span class="e">${it[1]}</span><span class="p">${fmt(p)}</span><span class="nm">${esc(it[0])}</span></div>`;
+const moneyBtn = (v, act, idx) => { const m = MONEY.find(x=>x[0]===v); return `<button class="money ${m[2]}" data-act="${act}" data-v="${v}" ${idx!==undefined?`data-i="${idx}"`:""} aria-label="${m[1].replace("<br>"," ")}">${m[1]}</button>`; };
+
+/* ===================== ALIRAN ===================== */
+function start(lv){
+  S = { lv, i:0, score:0, marks:[], vals:shuffle(VALUES), adab:null, adabOk:0 };
+  S.rounds = Array.from({length:ROUNDS}, (_,k)=>makeRound(lv,k));
+  round();
+}
+function round(){
+  S.phase = "q"; S.solved = false; S.tries = 0; S.wrong = []; S.tray = []; S.sel = [];
+  draw(); speak(S.rounds[S.i].say);
+}
+function bar(){
+  const dots = S.rounds.map((_,k)=>`<span class="dot ${k<S.i?(S.marks[k]?"done":"miss"):k===S.i?"now":""}"></span>`).join("");
+  return `<div class="bar"><button class="ghost" data-act="home">Keluar</button>
+    <div class="dots" aria-label="Soalan ${S.i+1} daripada ${S.rounds.length}">${dots}</div>
+    <div class="score">⭐ ${S.score} ${K27.soundBtn()}</div></div>`;
+}
+function draw(fb=""){
+  if(S.phase==="adab") return drawAdab(fb);
+  const r = S.rounds[S.i], last = S.i===S.rounds.length-1;
+  let ui = "";
+  if(r.kind==="opts"){
+    ui = `<p class="ask">${r.ask}</p><div class="opts">${r.opts.map(o=>{
+      const cls = S.solved && o===r.ans ? "ok" : S.wrong.includes(o) ? "no" : "";
+      return `<button class="opt ${cls}" data-act="opt" data-v="${o}" ${S.solved||S.wrong.includes(o)?"disabled":""}>${r.show(o)}</button>`; }).join("")}</div>`;
+  } else if(r.kind==="pay"){
+    const sum = S.tray.reduce((a,v)=>a+v,0);
+    ui = `<p class="ask">${r.ask || "Ketik duit untuk dimasukkan ke dulang."}</p>
+      <div class="tray ${S.solved?"ok":""}" id="tray">${S.tray.length ? S.tray.map((v,i)=>moneyBtn(v,"untray",i)).join("") : `<span class="empty">Dulang kosong</span>`}</div>
+      <p class="total">Jumlah dalam dulang: <b>${fmt(sum)}</b></p>
+      ${S.solved?"":`<div class="wallet">${r.wallet.map(v=>moneyBtn(v,"tray")).join("")}</div>
+      <div class="acts"><button class="ghost" data-act="clear" style="font-size:17px;padding:10px 18px">Kosongkan</button>
+      <button class="next" data-act="pay" ${S.tray.length?"":"disabled"}>${S.lv===4?"Beri baki":"Bayar"}</button></div>`}`;
+  } else {
+    const sum = S.sel.reduce((a,i)=>a+r.shelf[i][2],0);
+    ui = `<div class="shelf">${r.shelf.map((it,i)=>`<button class="pick ${S.sel.includes(i)?"on":""}" data-act="sel" data-i="${i}" ${S.solved?"disabled":""}>
+        <span class="e">${it[1]}</span><span class="p">RM${it[2]}</span></button>`).join("")}</div>
+      <div class="line ${sum===r.budget?"hi":""}" style="margin-top:14px"><span>Jumlah dipilih</span><b>RM${sum}</b></div>
+      <div class="line"><span>Bajet kamu</span><b>RM${r.budget}</b></div>
+      ${S.solved?"":`<div class="acts"><button class="next" data-act="buy" ${S.sel.length?"":"disabled"}>Beli</button></div>`}`;
+  }
+  const nextLabel = S.i===ADAB_AT && S.lv>1 ? "Seterusnya" : last ? "Lihat keputusan" : "Pelanggan seterusnya";
+  app.innerHTML = bar() + `
+    <div class="picture">
+      <div class="cust"><span class="face">${r.cf}</span><span class="bubble"><span class="who">${esc(r.cn)}</span>${r.text}</span></div>
+      ${r.body}
+      <button class="speak-btn" data-act="say">🔈 Dengar</button>
+    </div>
+    ${ui}
+    <div class="feedback ${fb.startsWith("Betul")?"ok":fb?"no":""}" aria-live="polite">${fb}</div>
+    ${S.solved?`<button class="next" data-act="next">${nextLabel}</button>`:""}`;
+  if(S.solved){ const n = app.querySelector("[data-act=next]"); n && n.focus(); }
+}
+
+function win(extra=""){
+  S.solved = true;
+  const first = S.tries===0;
+  S.marks[S.i] = first; if(first) S.score++;
+  K27.good();
+  draw((first ? pick(["Betul! Hebat! 🎉","Betul! Pandai mengira! 🌟","Betul! Peniaga bijak! 💪"]) : "Betul! Kamu tidak berputus asa. 👍") + extra);
+}
+function miss(msg, shakeId){
+  S.tries++; K27.bad(); draw(msg); speak(msg.replace(/[^\p{L}\p{N} ,.!?]/gu,""));
+  const el = shakeId && document.getElementById(shakeId); el && el.classList.add("no");
+}
+
+/* ===================== NILAI MURNI ===================== */
+function startAdab(){
+  const [sit, goodOpt, badOpts, tip] = S.vals[0];
+  const [cn, cf] = CUSTOMERS[rand(0,CUSTOMERS.length-1)];
+  S.phase = "adab";
+  S.aq = { text:sit(cn), face:cf, good:goodOpt, opts:shuffle([goodOpt,...badOpts]), tip, wrong:[], done:false };
+  draw(); speak(S.aq.text + " Apa patut kamu buat?");
+}
+function drawAdab(fb){
+  const q = S.aq, last = S.i===S.rounds.length-1;
+  app.innerHTML = bar() + `
+    <div class="adab"><span class="lbl">❤️ Masa Nilai Murni</span><div class="face">${q.face}</div>
+      <p class="sit">${esc(q.text)}</p><button class="speak-btn" data-act="say">🔈 Dengar</button></div>
+    <p class="ask">Apa patut kamu buat?</p>
+    <div class="opts one">${q.opts.map(o=>{
+      const cls = q.done && o===q.good ? "ok" : q.wrong.includes(o) ? "no" : "";
+      return `<button class="opt ${cls}" data-act="adab" data-v="${esc(o)}" ${q.done||q.wrong.includes(o)?"disabled":""}>${esc(o)}</button>`; }).join("")}</div>
+    <div class="feedback ${q.done?"ok":fb?"no":""}" aria-live="polite">${fb}</div>
+    ${q.done?`<button class="next" data-act="next">${last?"Lihat keputusan":"Pelanggan seterusnya"}</button>`:""}`;
+  if(q.done){ const n = app.querySelector("[data-act=next]"); n && n.focus(); }
+}
+
+/* ===================== KEPUTUSAN ===================== */
+function result(){
+  const n = S.rounds.length, stars = K27.starsFor(S.score, n);
+  const best = load("k27-pm-best", {}); if(stars > (best[S.lv]||0)){ best[S.lv] = stars; save("k27-pm-best", best); }
+  const msg = stars===3 ? "Cemerlang! Kamu peniaga yang pandai mengira." : stars===2 ? "Bagus! Sedikit lagi untuk tiga bintang." : "Berlatih lagi, kamu pasti boleh!";
+  app.innerHTML = `<div class="result">${K27.starsHTML(stars)}
+    <h2>Pasar malam tamat!</h2><p>${msg}</p>
+    <div class="triad"><div>🔢 Mengira<b>${S.score} / ${n}</b></div>${S.lv>1?`<div>❤️ Nilai murni<b>${S.adabOk} / 1</b></div>`:""}</div>
+    <div class="row"><button class="next" data-act="again" style="margin:0">Main lagi</button>
+    <button class="ghost" data-act="home" style="font-size:18px;padding:12px 22px">Pilih tahap lain</button></div></div>`;
+  stars===3 ? K27.fanfare() : K27.good();
+}
+
+/* ===================== INTERAKSI ===================== */
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const a = b.dataset.act, r = S.rounds && S.rounds[S.i];
+  if(a==="start") return start(+b.dataset.lv);
+  if(a==="home") return home();
+  if(a==="again") return start(S.lv);
+  if(a==="sound"){ K27.toggleSound(); return draw(); }
+  if(a==="say") return speak(S.phase==="adab" ? S.aq.text : r.say);
+  if(a==="next"){
+    if(S.phase==="q" && S.i===ADAB_AT && S.lv>1) return startAdab();
+    S.i++; return S.i>=S.rounds.length ? result() : round();
+  }
+  if(a==="adab"){
+    const q = S.aq, v = b.dataset.v;
+    if(v===q.good){ q.done = true; if(!q.wrong.length) S.adabOk++; K27.good(); const m = q.wrong.length?"Ya, itu yang betul. 👍":"Bagus! Itu nilai yang mulia. ❤️"; speak(m); return draw(m); }
+    q.wrong.push(v); K27.bad(); speak(q.tip); return draw(q.tip);
+  }
+  if(a==="opt"){
+    const v = +b.dataset.v;
+    if(v===r.ans) return win();
+    S.wrong.push(v);
+    return miss(r.kind==="opts" && S.lv===1 ? "Belum tepat. Kira satu-satu dengan jari, ya. ☝️" : "Belum tepat. Cuba tambah sekali lagi. 💪");
+  }
+  if(a==="tray"){ if(S.tray.length<20){ S.tray.push(+b.dataset.v); S.tray.sort((x,y)=>y-x); } return draw(); }
+  if(a==="untray"){ if(S.solved) return; S.tray.splice(+b.dataset.i,1); return draw(); }
+  if(a==="clear"){ S.tray = []; return draw(); }
+  if(a==="pay"){
+    const sum = S.tray.reduce((x,v)=>x+v,0);
+    if(sum===r.target) return win(S.lv===4 ? ` Baki ${fmt(r.target)}.` : "");
+    const hint = sum<r.target ? `Belum cukup. Kurang ${fmt(r.target-sum)}.` : `Terlebih ${fmt(sum-r.target)}. Keluarkan sedikit duit.`;
+    return miss(S.tries>=1 ? hint : (sum<r.target ? "Belum cukup. Cuba tambah duit lagi. 💪" : "Terlebih. Ketik duit di dulang untuk keluarkan. 💡"), "tray");
+  }
+  if(a==="sel"){ const i = +b.dataset.i; S.sel = S.sel.includes(i) ? S.sel.filter(x=>x!==i) : [...S.sel, i]; return draw(); }
+  if(a==="buy"){
+    const sum = S.sel.reduce((x,i)=>x+r.shelf[i][2],0);
+    if(sum===r.budget) return win(" Duit dibelanjakan dengan bijak.");
+    return miss(sum<r.budget ? `Jumlahnya RM${sum}. Masih ada baki RM${r.budget-sum}. Tambah barang lagi.` : `Jumlahnya RM${sum}. Terlebih RM${sum-r.budget}. Buang satu barang.`);
+  }
+});
+
+K27.boot({ title:"Pasar Malam Kira-Kira", titleHTML:TITLE, salt:"pmk-v1", store:"pmk-key", placeholder:"PMK-XXXX-XXXX",
+  wa:"Salam, saya nak beli JoMain Pasar Malam Kira-Kira.", hashes:["ad5392605f84d87d8efa6fa6a94d1478ec7797027e79cb05bbae17bf17c52fa9", "051f762a8cacd5ba302b7cd2f9a4e7e0afc1225c85d602e59bed536ac7cf13d1", "950f39915026b1359fb82fdacea15429eb77bc70c55aaafbf12f01d70ca8e2af", "2870e629771ffa10142c67bb39560f8c31842813494a9e05cb63efbdc8994f21", "7e5379bd77e881c2e88b4280f76d8ad72cb32dc29b89fbe704f9b2776667218c", "5cb8d54787dae3d09c134dc73a5c1fdf3e46c2c1f4913d004ef4239f770b1fe4", "8b299e0a116356b9f6154def86628f10732886c6ff005feda1bf300dc13005e6", "ad66a316d514e3bbb212dfc632e365603019012818b3e4c5bd805c62fdc9e80e", "5e64543ec592d2cbec117da0fd4fae99deca82e189625a65389e67c0124c8773", "6a8c604359ae17678940464bdf240b5e7bcf80562a6c407b611f18734b2e74f5", "782103ff6594849061db3fe9298154eca1262fe8a3ab72690b96e21f0adc4694", "56d4a0401fa29fb0767a6e791c1c726eafe7898d059308fc8c0284d98fbf65c3", "a224862b0b359716e3056560a7adbc17c27673f20a7fc8dab8840d67b5a3c5c0", "5406557dacbe2a7fd9bd9cb40beb38acc44ad408cefa31b9f0efd3721b6431ea", "901b832c4e3ed90c949151ac5d3fcf03e6798e92db0bbf3f1b11d2e22a087778", "af904562c84a129b11e9fdb12a70baa4dac3fa492d0c19707d64aefd26da7d79", "53183c3181d77436a5c24389f6640d9617a28c16cde034c2fbb053aae5a4542c", "f0fc49ca1015f56a8bf7f51ba0534aa38bd2bbb86d856f8344042b9eaa4fb27e", "9edb4b200dc0fa039439bd3be235e3df84e63d39c4c7d8327d6665d340a7683b", "126944f66c41ffd2ab6f5ba7d143fdf93b2ff216f831c1c6d199bd7dcda7451d", "59dcb5f64d3d40da053034ce7d378ab1089b3d5e4900da7f013080887c436681", "ffd71b49b151fa685434ee117f145fde397f2530eae3a4d6ff35ba248ba700f4", "d94cf004a1ae3c909b3319c3f6b906e9a7078294f30b4e04b69c95c39643b2d5", "ed54fd6f5ef266acbf4dd3af9bedc8dc1025515d65fa096971910f38c94aa961", "6a3cc7aaa74f75b34f0a7199b9924c93ebc43b67927c88c76bb488c61ee473b1", "0f59550cd89c1e40a559734a11cdae02b0f55e0499f8c2ff365b1671a6a7b3bf", "24c99c7ce95f5aca73e72413c9a8d36d6e9a516db922606b9dbd3e550cccafc3", "386f7bccd60e07434e897b624fc2535deee86551ea49e8193fd37855d5745e2e", "bf7e52a12115d718a93c725524f531c2c17abf819fa24f57a87f03ca0e1ade07", "706d43c2613a91f128453ce1ad905b846216f55025e9cbce3380b53fbebcc5fa", "01e1958b800e6fc657a56d4a33a933c11b6136da2a4c0b3f591ce0cacfa0451f", "c856c689c1cf8f3c9253c60d1093c800e55c390f3e75545c6d9a9bde76d7db2d", "39dc41f120608179a1236999bfb44a93e3fd5a5b7318cf4c7151841a1663c79f", "b30abff693092ca83d76f477356058bdd20e7d3d1645c745011a80b4ca52eb60", "67b04a1e80f7fd03733a6ffea1a564615239bd44305052eff3addc69a9742324", "973c423cebc21a12f32f2d3bedd4a8fd83bcecd7f15bb221534e144b7e129770", "545c4ebd029b231f6eab3dbc612834c3394cca2a5e2135e92935fd36ba2ff703", "583b6fae2c863c9b5a408ff7dfaff1b4a1e19a4d7f59d08a1298f25ed05ed510", "e7f34823fc8c7c82dbf2ab45f3ae1fd2f9ed752ad1f436071d14f538dcac3668", "df25986a6351c0b2b95f848b6cfaa7185eec610beb4d79f4d140f4b9c83bbefe", "bd3f07cbaf2858d25ca34d4de980065d2e0853b1fce29a58eb9afe6332f4a09d", "b3ec4cb633efc44e6fafb77aba219ad26a5f36856b4a26a04b6c63bd3767e21a", "c948d94d0adccc30082014554653a5b7956a8dd9d917edda19830be9186876ee", "c8b4cfc861b97d112e48925491b5b5d19ccd2f351ee1c107eda0d0950aa8f94a", "75af4ebb5396c71502d11d01cf210fe28bba3ecf338dbf2126877320fbeb46ac", "e0431db606456b74d52844ee5714c10194cc4a3c2179ad272134d569e657fcec", "b30221daae4ade74456dcb7b39f23e30896891705d024795c43c43eca93ae150", "e7039a68a1e9101388fb11e7ffe8e1166b0e060391d3699a2fc22c23e52d1fe4", "b1704c6b99feb9391a26283e5b8acf3bbff109f7f599861f0394df41c8da1cc1", "d8f9ffbe4e79778028dab42cfc9366f4d33df67a5ee3cc28ce835dc5bf2e690a"] }, home);
+</script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JoMain Rasa Hati Saya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/k27.css">
+<style>
+/* Semakan perasaan harian */
+.checkin{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px;margin-bottom:20px}
+.checkin h2{font-size:19px;margin:0 0 10px}
+.moods{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.mood{background:var(--slot);border:2px solid transparent;border-radius:14px;padding:6px 2px;font-size:30px;line-height:1.1}
+.mood small{display:block;font-size:12px;font-weight:600;color:var(--ink-soft)}
+.mood.on{border-color:var(--ink);background:var(--tile)}
+.mood.on small{color:var(--tile-ink)}
+.checkin .reply{margin:10px 0 0;font-size:16px;color:var(--ink-soft);min-height:1.4em}
+.checkin .reply button{background:none;border:none;color:var(--ink);font-weight:700;text-decoration:underline;padding:0}
+/* Soalan */
+.face{font-size:clamp(90px,26vw,130px);line-height:1.1}
+.scene{display:flex;gap:12px;align-items:flex-start;text-align:left}
+.scene .who{font-size:56px;line-height:1;flex:none}
+.scene .story{flex:1;font-size:20px;font-weight:600;line-height:1.45}
+.scene .props{font-size:34px;letter-spacing:4px;display:block;margin-top:6px}
+.opts.emo .opt{font-family:"Fredoka",sans-serif;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.opts.emo .opt .e{font-size:30px}
+.opts.one .opt{font-size:19px;font-family:"Fredoka",sans-serif;font-weight:600;text-align:left;padding:12px 16px;line-height:1.35}
+.why{background:var(--ok-bg);color:var(--ok);border-radius:14px;padding:10px 14px;font-weight:600;font-size:17px;margin-top:12px;line-height:1.45}
+.why.no{background:var(--bad-bg);color:var(--bad)}
+.step{display:inline-block;background:var(--slot);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600;color:var(--ink-soft);margin:14px 0 6px}
+/* Masa Tenang */
+.calm{text-align:center}
+.sky{position:relative;height:300px;background:var(--card);border:3px solid var(--ink);border-radius:22px;overflow:hidden;display:grid;place-items:center}
+.balloon{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd7e2,#f06b8f 60%,#c83f68);transform:scale(.3);
+  box-shadow:inset -10px -14px 0 rgba(0,0,0,.08)}
+.balloon::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:60px;background:var(--ink-soft)}
+.bwrap{position:relative}
+.guide{font-size:24px;font-weight:700;margin:16px 0 4px;min-height:1.3em}
+.count{color:var(--ink-soft);font-size:17px;margin:18px 0 14px}
+.hold{width:100%;max-width:340px;font-size:22px;font-weight:700;padding:18px;border-radius:999px;border:3px solid var(--ink);background:var(--tile);color:var(--tile-ink);
+  box-shadow:0 6px 0 var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+.hold.on{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.breaths{font-size:30px;letter-spacing:6px;margin:8px 0}
+.breaths .off{filter:grayscale(1);opacity:.25}
+.tips{text-align:left;background:var(--card);border:2px solid var(--ink-soft);border-radius:16px;padding:12px 16px;margin-top:18px}
+.tips h3{margin:2px 0 8px;font-size:18px}
+.tips li{margin:6px 0;font-size:16px}
+/* Jurnal */
+.journal .day{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:2px solid var(--ink-soft);border-radius:12px;padding:8px 14px;margin-bottom:8px;font-size:17px}
+.journal .day b{font-size:26px}
+</style>
+</head>
+<body>
+<a class="ck-back" href="../kedai.html">Kembali ke kedai</a>
+<main id="app"></main>
+<script>window.JM_SCOPE="tahun1";window.JM_STORE="rhs-key";</script>
+<script src="../assets/ref.js"></script>
+<script src="../assets/pass.js"></script>
+<script src="../assets/demo.js"></script>
+<script src="../assets/k27.js"></script>
+<script>
+const { shuffle, pick, esc, speak, load, save } = K27;
+const app = document.getElementById("app");
+const TITLE = `<span class="t">Ra</span><span class="t">sa</span><span class="word">Hati Saya</span>`;
+
+/* ===== Enam perasaan asas ===== */
+const EMO = {
+  gembira:  { e:"😊", faces:["😀","😄","😊","🥳","😁"] },
+  sedih:    { e:"😢", faces:["😢","😞","😭","🥺","😔"] },
+  marah:    { e:"😠", faces:["😠","😡","😤"] },
+  takut:    { e:"😨", faces:["😨","😰","😱"] },
+  terkejut: { e:"😲", faces:["😲","😮","😯"] },
+  malu:     { e:"😳", faces:["😳","🙈"] }
+};
+const NAMES = Object.keys(EMO);
+
+/* ===== Situasi: [watak, gambar, cerita, perasaan diterima, prop,
+                   tindakan baik, sebab baik, [tindakan kurang baik, nasihat]...] ===== */
+const SCEN = [
+  ["Mei Ling","👧🏻","Pensel Mei Ling diambil kawan tanpa izin.",["marah","sedih"],"✏️",
+    "Minta dengan baik: \"Boleh pulangkan pensel saya?\"","Bercakap dengan tenang membantu masalah selesai.",
+    [["Pukul kawan itu","Memukul boleh menyakitkan kawan dan menambah masalah."],["Menangis dan diam sahaja","Tidak salah rasa sedih, tetapi cuba beritahu kawan atau cikgu."]]],
+  ["Arjun","👦🏾","Hari ini hari jadi Arjun. Dia dapat hadiah daripada nenek.",["gembira"],"🎁🎂",
+    "Ucap terima kasih dan peluk nenek","Berterima kasih membuatkan orang yang memberi turut gembira.",
+    [["Terus buka hadiah dan lari","Nenek mungkin rasa dia tidak dihargai."],["Kata hadiah itu tidak cantik","Kata-kata itu boleh menyedihkan nenek."]]],
+  ["Aisyah","🧕🏻","Tiba-tiba ada bunyi guruh yang sangat kuat.",["takut","terkejut"],"⛈️",
+    "Pergi kepada ibu dan beritahu \"Saya takut\"","Memberitahu orang dewasa membuatkan kita rasa selamat.",
+    [["Lari keluar rumah","Di luar lebih bahaya ketika ribut."],["Menjerit marah pada adik","Adik tidak bersalah. Lebih baik minta bantuan."]]],
+  ["Gadoh","👦🏽","Gadoh tersilap menjawab di depan kelas. Ada kawan ketawa.",["malu","sedih"],"🏫",
+    "Tarik nafas dan cuba lagi. Silap itu perkara biasa.","Semua orang belajar daripada kesilapan.",
+    [["Tidak mahu ke sekolah lagi","Satu kesilapan kecil tidak patut menghalang kita belajar."],["Marah dan tolak kawan itu","Lebih baik beritahu cikgu jika kawan mengejek."]]],
+  ["Tiara","👧🏽","Tiara kalah dalam perlumbaan hari sukan.",["sedih"],"🏃‍♀️🏅",
+    "Ucap tahniah kepada pemenang dan berlatih lagi","Itu sikap sukan yang baik. Kamu boleh jadi lebih baik.",
+    [["Kata pemenang itu menipu","Menuduh tanpa bukti tidak adil kepada kawan."],["Baling kasut kerana geram","Baling barang boleh mencederakan orang lain."]]],
+  ["Ali","👦🏻","Menara blok Ali dirobohkan oleh adiknya.",["marah"],"🧱",
+    "Tarik nafas, kemudian beritahu adik dengan tenang","Bila tenang, kita boleh bercakap dengan baik.",
+    [["Pukul adik","Adik masih kecil dan mungkin tidak sengaja."],["Robohkan barang adik pula","Membalas dendam tidak menyelesaikan masalah."]]],
+  ["Arjun","👦🏾","Hari pertama di sekolah baharu. Arjun belum ada kawan.",["takut","sedih"],"🏫🎒",
+    "Sapa seorang kawan: \"Hai, nama saya Arjun.\"","Menyapa dahulu ialah cara mudah untuk berkawan.",
+    [["Duduk diam dan menangis sepanjang hari","Tidak salah rasa takut, tetapi cuba beritahu cikgu atau sapa kawan."],["Marah semua orang","Kawan baharu tidak bersalah. Cuba senyum dahulu."]]],
+  ["Aisyah","🧕🏻","Kawan Aisyah jatuh di padang dan menangis.",["sedih"],"🤕",
+    "Tolong kawan bangun dan panggil cikgu","Membantu kawan yang sedih ialah tanda kita peduli.",
+    [["Ketawakan kawan itu","Kawan sedang sakit. Ketawa akan menambah sedihnya."],["Buat tidak nampak","Kawan memerlukan bantuan. Cuba tolong dia."]]],
+  ["Tiara","👧🏽","Kucing Tiara hilang sejak pagi.",["sedih","takut"],"🐱❓",
+    "Beritahu ibu bapa dan cari bersama-sama","Perasaan jadi ringan bila kita berkongsi dengan keluarga.",
+    [["Salahkan adik dan marah","Belum tentu adik bersalah. Marah tidak membantu mencari kucing."],["Simpan perasaan seorang diri","Berkongsi perasaan dengan orang tersayang lebih baik."]]],
+  ["Ali","👦🏻","Ada kawan mengejek baju baharu Ali.",["sedih","marah","malu"],"👕",
+    "Beritahu cikgu atau orang dewasa","Orang dewasa boleh membantu menghentikan ejekan.",
+    [["Ejek kawan itu semula","Membalas ejekan akan membuat pergaduhan."],["Koyakkan baju sendiri","Baju itu tidak salah. Kamu tetap hebat."]]],
+  ["Gadoh","👦🏽","Ayah kata hujung minggu ini mereka akan bercuti ke pantai!",["gembira"],"🏖️",
+    "Kongsi berita gembira dan bantu berkemas","Gembira bersama keluarga lebih seronok.",
+    [["Melompat atas katil sampai rosak","Gembira itu baik, tetapi jaga barang di rumah."],["Ganggu kakak yang sedang belajar","Hormati kakak. Kongsi berita selepas dia selesai."]]],
+  ["Mei Ling","👧🏻","Lampu tiba-tiba padam ketika malam.",["takut","terkejut"],"🌑💡",
+    "Duduk diam dan panggil ayah atau ibu","Kekal di tempat sendiri lebih selamat dalam gelap.",
+    [["Berlari dalam gelap","Kita boleh terjatuh atau terlanggar sesuatu."],["Menjerit tanpa henti","Cuba tarik nafas dan panggil orang dewasa."]]],
+  ["Aisyah","🧕🏻","Cikgu memuji lukisan Aisyah di depan kelas.",["gembira","malu"],"🎨⭐",
+    "Senyum dan ucap \"Terima kasih, cikgu\"","Menerima pujian dengan sopan itu baik.",
+    [["Ejek lukisan kawan lain","Setiap orang ada kebolehan sendiri. Hormati kawan."],["Sorok lukisan itu","Kamu patut bangga dengan usaha sendiri."]]]
+].map(s=>({ who:s[0], face:s[1], story:s[2], feel:s[3], props:s[4], good:s[5], goodWhy:s[6], bads:s[7] }));
+
+const CHECKIN_REPLY = {
+  gembira:"Seronoknya! Kongsi rasa gembira dengan kawan dan keluarga, ya. 😊",
+  sedih:"Tidak mengapa rasa sedih. Cuba beritahu ibu, ayah atau cikgu.",
+  marah:"Rasa marah itu biasa. Jom tarik nafas dalam-dalam dahulu.",
+  takut:"Kamu selamat. Beritahu orang dewasa yang kamu percaya.",
+  terkejut:"Wah! Ceritakan apa yang berlaku kepada keluarga kamu.",
+  malu:"Semua orang pernah rasa malu. Kamu tetap hebat! 💪"
+};
+
+let S = {};
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }; // tarikh tempatan
+
+/* ===================== SKRIN UTAMA ===================== */
+function home(){
+  const best = load("k27-rhs-best", {}), calm = load("k27-rhs-calm", 0);
+  const mood = (load("k27-rhs-mood", []).find(m=>m.d===today())||{}).e;
+  app.innerHTML = `
+    <span class="badge27">Kurikulum 2027 · Pembentukan Karakter</span>
+    <h1 class="title" aria-label="Rasa Hati Saya">${TITLE}</h1>
+    <p class="lede">Kenal perasaan sendiri dan orang lain, dan belajar cara yang baik untuk menghadapinya.</p>
+    <div class="checkin"><h2>Bagaimana perasaan kamu hari ini?</h2>
+      <div class="moods">${NAMES.map(n=>`<button class="mood ${mood===n?"on":""}" data-act="mood" data-v="${n}" aria-label="${n}">${EMO[n].e}<small>${n}</small></button>`).join("")}</div>
+      <p class="reply" aria-live="polite">${mood?replyHTML(mood):""}</p></div>
+    <div class="modes">
+      <button class="mode" data-act="start" data-m="kenal"><span class="ic">🎭</span><span class="tx"><b>Kenal Perasaan</b><span class="d">Lihat wajah dan cerita, namakan perasaannya</span></span>${K27.starsHTML(best.kenal||0,"best")}</button>
+      <button class="mode" data-act="start" data-m="buat"><span class="ic">🤔</span><span class="tx"><b>Apa Patut Saya Buat?</b><span class="d">Pilih tindakan yang baik dalam situasi sebenar</span></span>${K27.starsHTML(best.buat||0,"best")}</button>
+      <button class="mode" data-act="calm"><span class="ic">🎈</span><span class="tx"><b>Masa Tenang</b><span class="d">Tiup belon sambil bernafas perlahan</span></span><span class="best" title="Lencana tenang">🏅 ${calm}</span></button>
+    </div>
+    <footer><button class="ghost" data-act="journal" style="font-size:14px">📒 Jurnal perasaan (untuk ibu bapa)</button><br><br>
+    Mengikut pendekatan baharu Kurikulum 2027: pembelajaran sosioemosi dan pembentukan karakter.</footer>`;
+}
+function replyHTML(n){
+  return esc(CHECKIN_REPLY[n]) + (n==="marah"||n==="takut"||n==="sedih" ? ` <button data-act="calm">Cuba Masa Tenang</button>` : "");
+}
+function setMood(n){
+  const log = load("k27-rhs-mood", []).filter(m=>m.d!==today());
+  log.push({ d:today(), e:n }); save("k27-rhs-mood", log.slice(-60));
+  K27.tone([523,659]); speak(`Kamu rasa ${n}. ${CHECKIN_REPLY[n]}`);
+  home();
+}
+
+/* ===================== MOD 1: KENAL PERASAAN ===================== */
+function emoOpts(correct, exclude=[]){
+  const others = shuffle(NAMES.filter(n=>n!==correct && !exclude.includes(n))).slice(0,3);
+  return shuffle([correct, ...others]);
+}
+function startKenal(){
+  const faces = shuffle(NAMES).slice(0,4).map(n=>({ kind:"face", face:pick(EMO[n].faces), ans:n, opts:emoOpts(n) }));
+  const stories = shuffle(SCEN).slice(0,4).map(s=>({ kind:"story", s, ans:s.feel[0], ok:s.feel, opts:emoOpts(s.feel[0], s.feel.slice(1)) }));
+  S = { m:"kenal", rounds:[...faces, ...stories], i:0, score:0, marks:[] };
+  roundKenal();
+}
+function roundKenal(){ S.solved=false; S.wrong=[]; S.first=true; drawKenal(); const r=S.rounds[S.i]; speak(r.kind==="face" ? `Bagaimana perasaannya? ${r.opts.join(", ")}?` : `${r.s.story} Bagaimana perasaan ${r.s.who}?`); }
+function drawKenal(fb=""){
+  const r = S.rounds[S.i], last = S.i===S.rounds.length-1;
+  const top = r.kind==="face"
+    ? `<div class="face" role="img" aria-label="Wajah">${r.face}</div>`
+    : `<div class="scene"><span class="who">${r.s.face}</span><span class="story">${esc(r.s.story)}<span class="props">${r.s.props}</span></span></div>`;
+  const q = r.kind==="face" ? "Bagaimana perasaannya?" : `Bagaimana perasaan ${esc(r.s.who)}?`;
+  app.innerHTML = bar() + `
+    <div class="picture">${top}<button class="speak-btn" data-act="say">🔈 Dengar</button></div>
+    <p class="ask">${q}</p>
+    <div class="opts emo">${r.opts.map(n=>{
+      const cls = S.solved && n===S.pickd ? "ok" : S.wrong.includes(n) ? "no" : "";
+      // Wajah: hanya perkataan (supaya bukan padanan emoji). Cerita: emoji + perkataan.
+      return `<button class="opt ${cls}" data-act="kpick" data-v="${n}" ${S.solved||S.wrong.includes(n)?"disabled":""}>${r.kind==="story"?`<span class="e">${EMO[n].e}</span>`:""}${n}</button>`; }).join("")}</div>
+    <div class="feedback ${S.solved?"ok":fb?"no":""}" aria-live="polite">${fb}</div>
+    ${S.solved?`<button class="next" data-act="next">${last?"Lihat keputusan":"Seterusnya"}</button>`:""}`;
+  if(S.solved) app.querySelector("[data-act=next]").focus();
+}
+function pickKenal(n){
+  const r = S.rounds[S.i], ok = r.kind==="face" ? n===r.ans : r.ok.includes(n);
+  if(ok){
+    S.solved = true; S.pickd = n; S.marks[S.i] = S.first; if(S.first) S.score++;
+    K27.good();
+    const msg = r.kind==="face" ? `Betul! Wajah itu nampak ${n}. ${EMO[n].e}` : `Betul! ${r.s.who} mungkin rasa ${n}.`;
+    speak(msg); return drawKenal(msg);
+  }
+  S.first = false; S.wrong.push(n); K27.bad();
+  const msg = r.kind==="face" ? "Lihat mata dan mulutnya baik-baik. Cuba lagi." : "Bayangkan jika kamu di tempatnya. Cuba lagi.";
+  speak(msg); drawKenal(msg);
+}
+
+/* ===================== MOD 2: APA PATUT SAYA BUAT? ===================== */
+function startBuat(){
+  S = { m:"buat", rounds:shuffle(SCEN).slice(0,6), i:0, score:0, marks:[] };
+  roundBuat();
+}
+function roundBuat(){
+  const s = S.rounds[S.i];
+  S.step = 1; S.solved = false; S.wrong = []; S.first = true; S.why = "";
+  S.feelOpts = emoOpts(s.feel[0], s.feel.slice(1));
+  S.actOpts = shuffle([s.good, ...s.bads.map(b=>b[0])]);
+  drawBuat(); speak(`${s.story} Bagaimana perasaan ${s.who}?`);
+}
+function drawBuat(fb=""){
+  const s = S.rounds[S.i], last = S.i===S.rounds.length-1;
+  let ui;
+  if(S.step===1){
+    ui = `<span class="step">Langkah 1 daripada 2</span><p class="ask" style="margin-top:4px">Bagaimana perasaan ${esc(s.who)}?</p>
+      <div class="opts emo">${S.feelOpts.map(n=>`<button class="opt ${S.wrong.includes(n)?"no":""}" data-act="bfeel" data-v="${n}" ${S.wrong.includes(n)?"disabled":""}><span class="e">${EMO[n].e}</span>${n}</button>`).join("")}</div>`;
+  } else {
+    ui = `<span class="step">Langkah 2 daripada 2</span><p class="ask" style="margin-top:4px">Apa patut ${esc(s.who)} buat?</p>
+      <div class="opts one">${S.actOpts.map(a=>{
+        const cls = S.solved && a===s.good ? "ok" : S.wrong.includes(a) ? "no" : "";
+        return `<button class="opt ${cls}" data-act="bact" data-v="${esc(a)}" ${S.solved||S.wrong.includes(a)?"disabled":""}>${esc(a)}</button>`; }).join("")}</div>
+      ${S.why?`<div class="why ${S.solved?"":"no"}">${esc(S.why)}</div>`:""}`;
+  }
+  app.innerHTML = bar() + `
+    <div class="picture"><div class="scene"><span class="who">${s.face}</span><span class="story">${esc(s.story)}<span class="props">${s.props}</span></span></div>
+      ${S.step===2?`<p style="margin:10px 0 0;font-weight:600;color:var(--ink-soft)">${esc(s.who)} rasa ${S.feelPicked} ${EMO[S.feelPicked].e}</p>`:""}
+      <button class="speak-btn" data-act="say">🔈 Dengar</button></div>
+    ${ui}
+    <div class="feedback ${fb.startsWith("Bagus")||fb.startsWith("Betul")?"ok":fb?"no":""}" aria-live="polite">${fb}</div>
+    ${S.solved?`<button class="next" data-act="next">${last?"Lihat keputusan":"Situasi seterusnya"}</button>`:""}`;
+  if(S.solved) app.querySelector("[data-act=next]").focus();
+}
+function pickFeel(n){
+  const s = S.rounds[S.i];
+  if(s.feel.includes(n)){
+    S.feelPicked = n; S.step = 2; S.wrong = []; K27.good();
+    speak(`Betul. Sekarang, apa patut ${s.who} buat?`);
+    return drawBuat("Betul! Sekarang pilih tindakan yang baik.");
+  }
+  S.first = false; S.wrong.push(n); K27.bad(); speak("Bayangkan jika kamu di tempatnya. Cuba lagi.");
+  drawBuat("Bayangkan jika kamu di tempatnya. Cuba lagi.");
+}
+function pickAct(a){
+  const s = S.rounds[S.i];
+  if(a===s.good){
+    S.solved = true; S.marks[S.i] = S.first; if(S.first) S.score++;
+    S.why = s.goodWhy; K27.good(); speak("Bagus! " + s.goodWhy);
+    return drawBuat(S.first ? "Bagus! Itu pilihan yang bijak. ❤️" : "Bagus! Kamu memilih cara yang baik. 👍");
+  }
+  S.first = false; S.wrong.push(a);
+  S.why = (s.bads.find(b=>b[0]===a)||[,""])[1];
+  K27.bad(); speak(S.why + " Cuba pilih cara lain.");
+  drawBuat("Hmm, fikir semula. Cuba pilih cara lain.");
+}
+
+/* ===================== MASA TENANG (pernafasan belon) ===================== */
+const GOAL = 5, IN_MS = 4000, OUT_MS = 4000, MIN_HOLD = 2500;
+function calm(){
+  S = { m:"calm", done:0, scale:.3, holding:false, holdStart:0, phase:"ready", raf:0, last:performance.now() };
+  app.innerHTML = `
+    <div class="bar"><button class="ghost" data-act="home">Keluar</button><span></span><div class="score">${K27.soundBtn()}</div></div>
+    <div class="calm">
+      <div class="sky"><div class="bwrap"><div class="balloon" id="bal"></div></div></div>
+      <p class="guide" id="guide" aria-live="polite">Tekan dan tahan butang untuk tarik nafas</p>
+      <div class="breaths" id="br" aria-label="Nafas">${dotsHTML()}</div>
+      <button class="hold" id="hold">🫁 Tekan dan tahan</button>
+      <p class="count">Tarik nafas sambil menahan butang. Lepaskan dan hembus perlahan-lahan. Buat ${GOAL} kali.</p>
+    </div>`;
+  const h = document.getElementById("hold");
+  const down = e=>{ e.preventDefault(); if(S.phase==="done") return; S.holding = true; S.holdStart = performance.now(); h.classList.add("on"); setGuide("Tarik nafas... 1, 2, 3, 4", "Tarik nafas"); };
+  const up = ()=>{ if(!S.holding) return; S.holding = false; h.classList.remove("on");
+    S.good = performance.now() - S.holdStart >= MIN_HOLD;
+    setGuide(S.good ? "Hembus perlahan-lahan... 1, 2, 3, 4" : "Tahan lebih lama sedikit, ya", S.good ? "Hembus perlahan-lahan" : "Tahan lebih lama sedikit"); };
+  h.addEventListener("pointerdown", down); h.addEventListener("pointerup", up); h.addEventListener("pointerleave", up); h.addEventListener("pointercancel", up);
+  h.addEventListener("keydown", e=>{ if((e.key===" "||e.key==="Enter") && !e.repeat) down(e); });
+  h.addEventListener("keyup", e=>{ if(e.key===" "||e.key==="Enter") up(); });
+  speak("Masa tenang. Tekan dan tahan butang untuk tarik nafas.");
+  S.raf = requestAnimationFrame(tick);
+}
+function dotsHTML(){ return Array.from({length:GOAL},(_,k)=>`<span class="${k<S.done?"":"off"}">🎈</span>`).join(""); }
+function setGuide(t, say){ const g = document.getElementById("guide"); if(g) g.textContent = t; if(say) speak(say); }
+function tick(now){
+  const bal = document.getElementById("bal"); if(!bal || S.m!=="calm") return;
+  const dt = now - S.last; S.last = now;
+  if(S.holding) S.scale = Math.min(1, S.scale + dt/IN_MS*.7);
+  else if(S.scale > .3){
+    S.scale = Math.max(.3, S.scale - dt/OUT_MS*.7);
+    if(S.scale===.3 && S.good){ // satu nafas lengkap
+      S.good = false; S.done++; K27.tone([523+S.done*60]);
+      document.getElementById("br").innerHTML = dotsHTML();
+      if(S.done>=GOAL) return finishCalm();
+      setGuide("Bagus! Tekan dan tahan lagi", "Bagus");
+    }
+  }
+  bal.style.transform = `scale(${S.scale.toFixed(3)})`;
+  S.raf = requestAnimationFrame(tick);
+}
+function finishCalm(){
+  S.phase = "done";
+  save("k27-rhs-calm", load("k27-rhs-calm", 0) + 1);
+  K27.fanfare(); speak("Hebat! Kamu sudah bernafas dengan tenang. Bagaimana perasaan kamu sekarang?");
+  document.querySelector(".calm").innerHTML = `
+    <div class="result"><div class="stars">😌</div><h2>Hebat! Dapat 1 lencana tenang 🏅</h2>
+    <p>Bagaimana perasaan kamu sekarang?</p>
+    <div class="moods" style="max-width:420px;margin:0 auto">${NAMES.map(n=>`<button class="mood" data-act="mood-after" data-v="${n}">${EMO[n].e}<small>${n}</small></button>`).join("")}</div>
+    <div class="tips"><h3>Cara lain untuk rasa tenang</h3><ul>
+      <li>🔢 Kira perlahan-lahan dari 1 hingga 10</li><li>💧 Minum segelas air</li>
+      <li>🤗 Peluk orang yang kamu sayang</li><li>🗣️ Ceritakan perasaan kamu kepada orang dewasa</li><li>🖍️ Lukis apa yang kamu rasa</li></ul></div>
+    <div class="row" style="margin-top:18px"><button class="next" data-act="calm" style="margin:0">Buat lagi</button>
+    <button class="ghost" data-act="home" style="font-size:18px;padding:12px 22px">Menu utama</button></div></div>`;
+}
+
+/* ===================== JURNAL (ibu bapa) ===================== */
+function journal(){
+  const log = load("k27-rhs-mood", []).slice(-14).reverse();
+  const counts = {}; log.forEach(m=>counts[m.e]=(counts[m.e]||0)+1);
+  const top = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  const hard = log.filter(m=>["sedih","marah","takut"].includes(m.e)).length;
+  app.innerHTML = `<div class="journal">
+    <div class="menu-head bar"><button class="ghost" data-act="home">Kembali</button><span></span></div>
+    <span class="badge27">Untuk ibu bapa</span><h2 style="margin:8px 0 4px">Jurnal perasaan anak</h2>
+    <p class="lede" style="margin-bottom:16px">Perasaan yang anak pilih setiap hari, 14 hari terakhir. Disimpan pada peranti ini sahaja.</p>
+    ${log.length ? log.map(m=>`<div class="day"><span>${new Date(m.d+"T00:00").toLocaleDateString("ms-MY",{weekday:"long",day:"numeric",month:"short"})}</span><span>${m.e} <b>${EMO[m.e].e}</b></span></div>`).join("")
+      : `<p class="empty">Belum ada rekod. Anak boleh memilih perasaan di menu utama setiap hari.</p>`}
+    ${log.length ? `<div class="tips"><h3>💡 Ringkasan</h3><ul>
+      <li>Perasaan paling kerap: <b>${top[0]} ${EMO[top[0]].e}</b></li>
+      ${hard>=4 ? `<li>Anak memilih sedih, marah atau takut sebanyak ${hard} kali. Cuba berbual dengan tenang tentang apa yang berlaku di sekolah atau di rumah. Jika berterusan, berbincang dengan guru kelas atau kaunselor sekolah.</li>` : `<li>Tanya anak: "Apa yang buat kamu rasa begitu hari ini?" Mendengar tanpa menghakimi membantu anak mengenal perasaannya.</li>`}
+    </ul></div>` : ""}
+  </div>`;
+}
+
+/* ===================== UMUM ===================== */
+function bar(){
+  const dots = S.rounds.map((_,k)=>`<span class="dot ${k<S.i?(S.marks[k]?"done":"miss"):k===S.i?"now":""}"></span>`).join("");
+  return `<div class="bar"><button class="ghost" data-act="home">Keluar</button>
+    <div class="dots" aria-label="Soalan ${S.i+1} daripada ${S.rounds.length}">${dots}</div>
+    <div class="score">⭐ ${S.score} ${K27.soundBtn()}</div></div>`;
+}
+function result(){
+  const n = S.rounds.length, stars = K27.starsFor(S.score, n);
+  const best = load("k27-rhs-best", {}); if(stars > (best[S.m]||0)){ best[S.m] = stars; save("k27-rhs-best", best); }
+  const msg = S.m==="kenal"
+    ? (stars===3 ? "Cemerlang! Kamu pandai membaca perasaan." : "Bagus! Semakin kerap berlatih, semakin mudah mengenal perasaan.")
+    : (stars===3 ? "Cemerlang! Kamu tahu cara yang baik untuk menghadapi perasaan." : "Bagus! Ingat: semua perasaan itu biasa, yang penting cara kita bertindak.");
+  app.innerHTML = `<div class="result">${K27.starsHTML(stars)}<h2>${S.score} / ${n}</h2><p>${msg}</p>
+    <div class="row"><button class="next" data-act="again" style="margin:0">Main lagi</button>
+    <button class="ghost" data-act="home" style="font-size:18px;padding:12px 22px">Menu utama</button></div></div>`;
+  stars===3 ? K27.fanfare() : K27.good();
+}
+function redraw(){ if(S.m==="kenal") drawKenal(); else if(S.m==="buat") drawBuat(); }
+
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const a = b.dataset.act;
+  if(a==="home"){ S.m = ""; return home(); }
+  if(a==="mood") return setMood(b.dataset.v);
+  if(a==="mood-after"){ const log = load("k27-rhs-mood", []).filter(m=>m.d!==today()); log.push({d:today(), e:b.dataset.v}); save("k27-rhs-mood", log.slice(-60)); K27.good(); speak(CHECKIN_REPLY[b.dataset.v]); app.querySelectorAll("[data-act=mood-after]").forEach(x=>x.classList.toggle("on", x===b)); return; }
+  if(a==="journal") return journal();
+  if(a==="calm") return calm();
+  if(a==="start") return b.dataset.m==="kenal" ? startKenal() : startBuat();
+  if(a==="again") return S.m==="kenal" ? startKenal() : startBuat();
+  if(a==="sound"){ K27.toggleSound(); return S.m==="calm" ? calm() : redraw(); }
+  if(a==="say"){
+    if(S.m==="kenal"){ const r = S.rounds[S.i]; return speak(r.kind==="face" ? "Bagaimana perasaannya?" : r.s.story); }
+    const s = S.rounds[S.i]; return speak(S.step===1 ? `${s.story} Bagaimana perasaan ${s.who}?` : `Apa patut ${s.who} buat? ${S.actOpts.join(". ")}`);
+  }
+  if(a==="next"){ S.i++; if(S.i>=S.rounds.length) return result(); return S.m==="kenal" ? roundKenal() : roundBuat(); }
+  if(a==="kpick") return pickKenal(b.dataset.v);
+  if(a==="bfeel") return pickFeel(b.dataset.v);
+  if(a==="bact") return pickAct(b.dataset.v);
+});
+
+K27.boot({ title:"Rasa Hati Saya", titleHTML:TITLE, salt:"rhs-v1", store:"rhs-key", placeholder:"RHS-XXXX-XXXX",
+  wa:"Salam, saya nak beli JoMain Rasa Hati Saya.", hashes:["b7d45a25d9c6230ad6edf8956877995e9a3774fcf8acc28603e385476d85b0bc", "a57eeef5ded74bacd178cc3cd0bc723a616d24f9edac0189cbf7fc361ad096b0", "b8d8153b0aeb7bdba7027f2d98b4e4737fccf938ee9a20447ea1f9295d95dd98", "106d87812df2c270370ddf38c55a1bd51c28510553204303c2f3b263946f65c8", "a03d29ab7b88fbc8fc07e53c927bdd1f63fcd77883274e2a8b644b15157bed0b", "76c449b2afc2c39e7e7246b62d1c3907fdc0234bece5a6a2d9fd5568138b4ce8", "a4d159e88c91907b75e4a5764ef79dbaac03933445052aed4ad79709457546c0", "1d490edcd2dfe94c84fc097712d1d6107fa641d8646d5bb98139f5f287038c54", "d01c15c8c61c9dd73bb80b4d333e2411e42b3e59687edf1de5cd6b92f6b25f45", "2351babb309fd80510c4b140197df38ff34b3e0ffab331315cb1317cd1966849", "e78cf438e2b977d0c848028cf7d04055a6da1d238111dfdd4d41a20c7d8b1b4a", "6629ee7d6b808fa5d13d2d70a07ac6d35ad9eaa5654c0d97c1fc723799bca5d1", "f8c37fb6bc6119a949cd9decad6bbd702059c9f318f652fcfd5da70da6e215ff", "1dfde45cab2a247320437b055991b9875bdc1578c5f4826f8381138a5cf15390", "0ddfcf66653687449575763be9bae5060e0d08e14673cde51c2db0cebd6529bf", "589844aab6d693b6c44a308aa9130a051e8bead7522ea6453e21a0b4edea5211", "919f7181bfba1441838f4d322ead89c77d917c665111abf8e40f6ac1585cadae", "05a933db1158cbbc2b27852d90b3a631c076f4af31bd9e6a11333032ec24084b", "409f6709483b9acaf91ba8aebb6b7eeb38adb0d252edbd202ae416597eee1f05", "f73cc0e9878f001f54d469f5f66ffc3163f038f20c6430c6625dd8f6a206ec78", "72451d3d02a522ec9f66df368edb976a55ac276d96d05f968db4462685544e9a", "e895064dd5c40d365b86f86436c085134caea85baf6e2b147120340f95fd7e73", "620728702b5663570e5e3dc7f7421d29800670515f74fd65a3d2c254ec5f7808", "8333462a5f00527eb18764a0fd83b34cd7178a5b4bc46629e75f20a5d6f3e0c2", "42a2d1f847bb830a5053b4430b321431ae7cddeed82881bc9b661ba6388504bf", "56602c0c3db26feed68447e1eca177dcd0d138fce0ab3bb72fe4f649757b81bb", "ede253c293d1a31664d4332933524cb45541f3dfdd1952b432b36b96d62ed0b2", "1fa6f9d29eed6ea29a861c4a66acea363a056171f3724bd2c7c521a1f8baeecb", "7c7631c4d3f40e1dbeea7b397d19afb39efdc784e470739c4197875f34c2350b", "0322ec03e8bd5d71b201ff0139f15a21100f5c8d38ea677afba877e2c7c784ff", "8521c20125f1a29999b886d3b5c32a1a05dc174a71820dcf5ab8cb0f207c5f62", "21a0bb7c00aea559118ce64fb433974fc10fd700bde26d2fc1c72808fa49f09a", "c63df482698ed0d5dbe7c7a959bc7d06a19d7c1aa98fe373cc926050b827db54", "0cb840248eca162f0de66827aa4798305ff2106337f6f233814003c9e93844d3", "9ea8963f5659966288ef51eb6d5666573aca2dc5479ae2b7666544303b7430a4", "22461a47293fda332c08921056b198e17adb84cf5c6def7f818dcb01703f5a43", "d9d927a3e1982af4b1b87da8f7ada076d24d69a6345ea0ac6ea4b0607857c2f8", "311633bbe7b32f5fa78893ece10bf3f1c711299dfa5ba34b30e8b378c0379ed2", "af882f7fe0c218623ceafa48c1b33f7fa26922532c1814d38795f97f8009ae85", "0653cccc535d12d8cad090ef7d260443f654d03a5a52daceb1d214bffdad2a55", "e01461dda67433f55a40c9a65e4fc54efd534d9f7d7114fdc447b01b70d3df15", "aa7ecd60d2e70e79a6c653d8475451570358d93ebd7078a73ad154d784da983c", "8f53899601a54c4fae8896a2e273c7cc8879335fe47910510d537865871d97ee", "836a59e5e31fb6cca6f4bb8c0c2e34fe3d791fe4f5b32d20e767065d82eec522", "a3efc6b56dc10f96000aacfef22759e4b2b9919cb199fef197d1d8470ec33b9d", "b6f110078dfd61fb2920faf97349cd8505b549c881b992f56b927dfb4b3e6fb8", "0766b080ebced90370cae9ee73c6790ed6227aafd70a05f3b1ada271fdf0fdfd", "7aba0bd5b175a86df20383ec4cd4b0f1f26da1f61c969058afdfa9a85b929f5b", "8d6e8b20aef040129e089d15822dd1b610b487079f313348f4e28e79f3bc80e7", "ea59d6ac6b43d1e7203272e26c347b687670ccfb5ce13832e109c16c69c2cbce"] }, home);
+</script>
+</body>
+</html>

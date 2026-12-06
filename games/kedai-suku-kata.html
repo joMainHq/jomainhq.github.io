@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JoMain Kedai Suku Kata</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/k27.css">
+<style>
+.shopline{display:flex;align-items:center;gap:12px;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:12px 16px;margin-bottom:20px}
+.shopline .ic{font-size:44px}
+.shopline b{display:block;font-size:19px}
+.shopline small{color:var(--ink-soft);font-size:14px}
+.shopline .progress{margin-top:6px}
+.cust{display:flex;gap:12px;align-items:flex-start;text-align:left}
+.cust .face{font-size:56px;line-height:1;flex:none}
+.bubble{flex:1;background:var(--slot);border-radius:4px 18px 18px 18px;padding:10px 14px;font-size:19px;font-weight:600}
+.bubble .who{display:block;color:var(--ink-soft);font-size:14px;font-weight:600}
+.item{font-size:clamp(70px,20vw,100px);line-height:1.15;margin-top:6px;text-align:center}
+.item.sold{animation:pop .4s}
+.word-done{font-family:"Andika",sans-serif;font-size:clamp(28px,8vw,40px);font-weight:700;color:var(--ok);text-align:center;margin-top:4px}
+.tiles.words .tile,.slots.words .slot{font-size:22px;min-width:64px;height:58px}
+.coins{font-weight:700}
+.adab{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px;text-align:center}
+.adab .face{font-size:64px}
+.adab .sit{font-size:20px;font-weight:600;margin:8px 0 4px;line-height:1.4}
+.adab .lbl{display:inline-block;background:var(--bad-bg);color:var(--bad);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.opts.one .opt{font-size:20px;font-family:"Fredoka",sans-serif;font-weight:600;text-align:left;padding:12px 16px}
+</style>
+</head>
+<body>
+<a class="ck-back" href="../kedai.html">Kembali ke kedai</a>
+<main id="app"></main>
+<script>window.JM_SCOPE="tahun1";window.JM_STORE="ksk-key";</script>
+<script src="../assets/ref.js"></script>
+<script src="../assets/pass.js"></script>
+<script src="../assets/demo.js"></script>
+<script src="../assets/k27.js"></script>
+<script>
+const { shuffle, pick, esc, speak, load, save } = K27;
+const app = document.getElementById("app");
+const TITLE = `<span class="t">Ke</span><span class="t">dai</span><span class="word">Suku Kata</span>`;
+const ROUNDS = 8, ADAB_AT = [1,4,7];
+
+/* ===== Barang jualan: "suku.kata", gambar ===== */
+const LEVELS = [
+  { id:1, ic:"🧱", name:"Tahap 1: Suku kata terbuka", d:"KV + KV, contoh bu-ku, bo-la", items:[
+    ["bu.ku","📘"],["bo.la","⚽"],["ro.ti","🍞"],["su.su","🥛"],["to.pi","🧢"],["ba.ju","👕"],
+    ["ke.ju","🧀"],["la.da","🌶️"],["ko.pi","☕"],["ma.du","🍯"],["da.du","🎲"],["pe.na","🖊️"] ]},
+  { id:2, ic:"🧺", name:"Tahap 2: Suku kata tertutup", d:"KV + KVK, contoh sa-bun, ka-sut", items:[
+    ["sa.bun","🧼"],["ba.kul","🧺"],["ka.sut","👟"],["pa.yung","☂️"],["te.lur","🥚"],["be.ras","🍚"],
+    ["ga.ram","🧂"],["ja.gung","🌽"],["ke.tam","🦀"],["u.dang","🦐"],["ti.mun","🥒"],["ca.wan","🍵"] ]},
+  { id:3, ic:"🚗", name:"Tahap 3: Tiga suku kata", d:"Contoh ke-re-ta, ke-la-pa", items:[
+    ["ke.re.ta","🚗"],["ke.la.pa","🥥"],["tem.bi.kai","🍉"],["se.lu.ar","👖"],["ke.ru.si","🪑"],["ba.si.kal","🚲"],
+    ["cen.da.wan","🍄"],["to.ma.to","🍅"],["ben.de.ra","🇲🇾"],["ka.me.ra","📷"],["bro.ko.li","🥦"] ]},
+  { id:4, ic:"💬", name:"Tahap 4: Ayat pelanggan", d:"Susun perkataan menjadi ayat", items:[] }
+];
+LEVELS.forEach(L=>L.items = L.items.map(([s,e])=>({ syl:s.split("."), w:s.replace(/\./g,""), e })));
+const L4_POOL = [...LEVELS[0].items, ...LEVELS[1].items];
+
+const CUSTOMERS = [["Mak Cik Siti","🧕"],["Ah Meng","👨🏻"],["Uncle Raju","👨🏾"],["Kak Tiara","👩🏽"],["Pak Gadoh","👴🏽"],["Mei Ling","👧🏻"],["Arjun","👦🏾"],["Nenek Kiah","👵"]];
+
+/* ===== Situasi adab: [situasi, pilihan baik, [pilihan kurang baik], maklum balas jika kurang baik] ===== */
+const ADAB = [
+  [c=>`${c} berkata: "Terima kasih, nak!"`, "Sama-sama 😊", ["Cepatlah pergi 😠","(Diam sahaja) 😶"], "Pelanggan mungkin rasa sedih. Cuba jawab dengan sopan."],
+  [c=>`${c} memberi salam: "Assalamualaikum!"`, "Waalaikumussalam 😊", ["Buat tidak dengar 😶","Hah, nak apa? 😠"], "Salam perlu dijawab dengan baik."],
+  [c=>`${c} berkata: "Selamat pagi!"`, "Selamat pagi! Boleh saya bantu? 😊", ["(Terus main telefon) 📱","Pagi-pagi dah datang! 😠"], "Sapa pelanggan dengan mesra, ya."],
+  [c=>`${c} tertinggal dompet di kaunter.`, "Panggil dan pulangkan dompet itu 😊", ["Simpan dompet itu 🤫","Biarkan sahaja di situ 😶"], "Barang orang lain mesti dipulangkan. Itu sikap jujur."],
+  [c=>`Seorang budak memotong barisan di hadapan ${c}.`, "Tegur dengan sopan: \"Sila beratur, ya.\" 😊", ["Tolak budak itu 😠","Jerit kuat-kuat 😡"], "Kita boleh menegur tanpa marah. Cuba cara yang lebih baik."],
+  [c=>`${c} membawa beg yang sangat berat.`, "Tolong angkatkan beg itu 😊", ["Ketawakan dia 😝","Biarkan sahaja 😶"], "Orang yang memerlukan bantuan patut kita tolong."],
+  [c=>`${c} berkata: "Maaf, saya terlanggar rak awak."`, "Tak apa. Mari saya susun semula 😊", ["Marah pelanggan itu 😠","Suruh dia bayar 😤"], "Pelanggan sudah minta maaf. Kita patut memaafkan."],
+  [c=>`${c} bertanya: "Boleh saya tengok barang ini dulu?"`, "Boleh, silakan 😊", ["Tak boleh! 😠","(Rampas barang itu) 😤"], "Pelanggan perlu dilayan dengan baik."]
+];
+
+/* ===== Kedai yang membesar ikut syiling ===== */
+const SHOPS = [[0,"🛖","Gerai Kecil"],[60,"🏪","Kedai Runcit"],[180,"🏬","Kedai Besar"],[400,"🏙️","Pasar Raya"],[800,"🏰","Pusat Beli-belah"]];
+function shopFor(c){ let i=0; SHOPS.forEach((s,k)=>{ if(c>=s[0]) i=k; }); return i; }
+
+let S = {};
+
+/* ===================== SKRIN UTAMA ===================== */
+function home(){
+  const coins = load("k27-ksk-coins", 0), best = load("k27-ksk-best", {}), d = K27.diag();
+  const si = shopFor(coins), cur = SHOPS[si], nxt = SHOPS[si+1];
+  const pct = nxt ? Math.round((coins-cur[0])/(nxt[0]-cur[0])*100) : 100;
+  app.innerHTML = `
+    <span class="badge27">Kurikulum 2027 · Literasi + Adab</span>
+    <h1 class="title" aria-label="Kedai Suku Kata">${TITLE}</h1>
+    <p class="lede">Pelanggan datang membeli. Bina nama barang daripada suku kata, kemudian layan pelanggan dengan adab yang baik.</p>
+    <div class="shopline"><span class="ic">${cur[1]}</span><span style="flex:1"><b>${cur[2]} kamu</b>
+      <small>🪙 ${coins} syiling${nxt?` · ${nxt[0]-coins} lagi untuk ${nxt[2]} ${nxt[1]}`:" · Kedai paling besar!"}</small>
+      <span class="progress" style="display:block"><i style="width:${pct}%"></i></span></span></div>
+    <div class="modes">${LEVELS.map(L=>{
+      const rec = d && d.rec && d.rec.kedai===L.id;
+      return `<button class="mode ${rec?"rec":""}" data-act="start" data-lv="${L.id}"><span class="ic">${L.ic}</span>
+        <span class="tx"><b>${L.name}</b><span class="d">${L.d}</span>${rec?`<span class="tag">Disyorkan oleh Ujian 3M</span>`:""}</span>
+        ${K27.starsHTML(best[L.id]||0,"best")}</button>`; }).join("")}</div>
+    <footer>${d?`Keputusan Ujian 3M terakhir digunakan untuk mengesyorkan tahap.`:`Belum ambil <a href="diagnostik-3m.html" style="color:var(--ink);font-weight:700">Ujian 3M</a>? Ujian itu akan mengesyorkan tahap yang sesuai.`}</footer>`;
+}
+
+/* ===================== PUSINGAN ===================== */
+function start(lv){
+  const L = LEVELS[lv-1];
+  let rounds;
+  if(lv===4){
+    rounds = shuffle(L4_POOL).slice(0,ROUNDS).map((it,k)=>{
+      const p = k%3;
+      const words = p===0 ? ["Saya","mahu","beli",it.w] : p===1 ? ["Berapa","harga",it.w,"ini?"] : ["Tolong","bungkus",it.w,"ini"];
+      const cue = p===0 ? `🛒 ${it.e}` : p===1 ? `${it.e} 💰❓` : `${it.e} 🛍️`;
+      return { sentence:true, words, w:words.join(" ") + (p===1?"":"."), e:cue };
+    });
+  } else {
+    rounds = shuffle(L.items).slice(0,ROUNDS);
+  }
+  S = { lv, rounds, cust:shuffle(CUSTOMERS), adabBank:shuffle(ADAB), i:0, score:0, adab:0, coins:0, marks:[] };
+  round();
+}
+
+function round(){
+  const r = S.rounds[S.i];
+  S.phase = "build"; S.solved = false; S.tries = 0; S.locked = 0;
+  let parts, extra;
+  if(r.sentence){
+    parts = r.words;
+    extra = shuffle(["makan","pergi","tidur","main","itu"].filter(x=>!parts.includes(x))).slice(0,2);
+  } else {
+    parts = r.syl;
+    const all = [...new Set(LEVELS[S.lv-1].items.flatMap(x=>x.syl))].filter(t=>!parts.includes(t));
+    const v = parts[0].replace(/[aeiou]+$/,"") + pick(["a","e","i","o","u"].filter(x=>!parts[0].endsWith(x)));
+    extra = [...new Set([v, ...shuffle(all)])].filter(t=>!parts.includes(t)).slice(0,2);
+  }
+  S.parts = parts;
+  S.tiles = shuffle([...parts, ...extra]).map((t,k)=>({ t, id:k, used:false }));
+  S.filled = Array(parts.length).fill(null);
+  draw();
+  speak(r.sentence ? "Susun ayat yang pelanggan mahu katakan." : `Saya mahu beli ${r.w}.`);
+}
+
+function bar(){
+  const dots = S.rounds.map((_,k)=>`<span class="dot ${k<S.i?(S.marks[k]?"done":"miss"):k===S.i?"now":""}"></span>`).join("");
+  return `<div class="bar"><button class="ghost" data-act="home">Keluar</button>
+    <div class="dots" aria-label="Pelanggan ${S.i+1} daripada ${S.rounds.length}">${dots}</div>
+    <div class="score"><span class="coins">🪙 ${S.coins}</span> ${K27.soundBtn()}</div></div>`;
+}
+
+function draw(fb=""){
+  if(S.phase==="adab") return drawAdab(fb);
+  const r = S.rounds[S.i], [cn, cf] = S.cust[S.i % S.cust.length];
+  const says = r.sentence
+    ? (S.solved ? `"${esc(r.w)}"` : `Bantu saya susun ayat ini 🙏`)
+    : `"Saya mahu beli..."`;
+  const slots = S.filled.map((id,k)=>{
+    const t = id===null ? "" : S.tiles[id].t;
+    return `<button class="slot ${id!==null?"full":""}" data-act="unslot" data-k="${k}" ${S.solved||k<S.locked?"disabled":""} aria-label="Petak ${k+1}${t?": "+esc(t):" kosong"}">${esc(t)}</button>`;
+  }).join("");
+  const tiles = S.tiles.map(x=>`<button class="tile" data-act="tile" data-id="${x.id}" ${x.used||S.solved?"disabled":""}>${esc(x.t)}</button>`).join("");
+  const last = S.i===S.rounds.length-1;
+  const nextLabel = ADAB_AT.includes(S.i) ? "Layan pelanggan" : last ? "Tutup kedai" : "Pelanggan seterusnya";
+  app.innerHTML = bar() + `
+    <div class="picture">
+      <div class="cust"><span class="face">${cf}</span><span class="bubble"><span class="who">${esc(cn)}</span>${says}</span></div>
+      <div class="item ${S.solved?"sold":""}">${r.e}</div>
+      ${S.solved && !r.sentence ? `<div class="word-done">${esc(r.w)}</div>` : ""}
+      <button class="speak-btn" data-act="say">🔈 Dengar</button>
+    </div>
+    <p class="ask">${r.sentence ? "Susun perkataan menjadi ayat." : "Susun suku kata untuk barang ini."}</p>
+    <div class="slots ${r.sentence?"words":""} ${S.solved?"ok":""}" id="slots">${slots}</div>
+    <div class="tiles ${r.sentence?"words":""}">${tiles}</div>
+    <div class="feedback ${fb.startsWith("Betul")?"ok":fb?"no":""}" aria-live="polite">${fb}</div>
+    ${S.solved?`<button class="next" data-act="next">${nextLabel}</button>`:""}`;
+  if(S.solved){ const n = app.querySelector(".next"); n && n.focus(); }
+}
+
+function win(){
+  const r = S.rounds[S.i];
+  S.solved = true;
+  const first = S.tries===0;
+  S.marks[S.i] = first;
+  if(first) S.score++;
+  S.coins += first ? 3 : 1;
+  K27.good(); speak(r.w);
+  draw(first ? pick(["Betul! Barang terjual! 🎉","Betul! Hebat! 🌟","Betul! Pelanggan gembira! 😊"]) + " +3 🪙" : "Betul! Kamu tidak berputus asa. +1 🪙");
+}
+
+function wrong(){
+  S.tries++;
+  K27.bad();
+  const msg = S.tries>=2 ? "Hampir! Petak pertama sudah dibantu. 💡" : "Belum tepat. Cuba lagi, kamu boleh! 💪";
+  draw(msg);
+  const sl = document.getElementById("slots"); sl && sl.classList.add("no");
+  setTimeout(()=>{
+    S.filled.forEach(id=>{ if(id!==null) S.tiles[id].used=false; });
+    S.filled = S.filled.map(()=>null);
+    S.locked = 0;
+    if(S.tries>=2){ // bantu: letak jubin pertama yang betul
+      const t = S.tiles.find(x=>x.t===S.parts[0] && !x.used);
+      if(t){ t.used = true; S.filled[0] = t.id; S.locked = 1; }
+    }
+    draw(msg);
+  }, 650);
+}
+
+/* ===================== ADAB ===================== */
+function startAdab(){
+  const idx = ADAB_AT.indexOf(S.i);
+  const [sit, goodOpt, badOpts, tip] = S.adabBank[idx % S.adabBank.length];
+  const [cn, cf] = S.cust[S.i % S.cust.length];
+  S.phase = "adab";
+  S.aq = { text:sit(cn), face:cf, good:goodOpt, opts:shuffle([goodOpt, ...badOpts]), tip, wrong:[], done:false };
+  draw();
+  speak(S.aq.text + " Apa patut kamu buat?");
+}
+function drawAdab(fb){
+  const q = S.aq, last = S.i===S.rounds.length-1;
+  app.innerHTML = bar() + `
+    <div class="adab"><span class="lbl">❤️ Masa Adab</span>
+      <div class="face">${q.face}</div>
+      <p class="sit">${esc(q.text)}</p>
+      <button class="speak-btn" data-act="say">🔈 Dengar</button></div>
+    <p class="ask">Apa patut kamu buat?</p>
+    <div class="opts one">${q.opts.map(o=>{
+      const cls = q.done && o===q.good ? "ok" : q.wrong.includes(o) ? "no" : "";
+      return `<button class="opt ${cls}" data-act="adab" data-v="${esc(o)}" ${q.done||q.wrong.includes(o)?"disabled":""}>${esc(o)}</button>`; }).join("")}</div>
+    <div class="feedback ${q.done?"ok":fb?"no":""}" aria-live="polite">${fb}</div>
+    ${q.done?`<button class="next" data-act="next">${last?"Tutup kedai":"Pelanggan seterusnya"}</button>`:""}`;
+  if(q.done){ const n = app.querySelector(".next"); n && n.focus(); }
+}
+function pickAdab(v){
+  const q = S.aq;
+  if(v===q.good){
+    q.done = true;
+    if(!q.wrong.length){ S.adab++; }
+    K27.good();
+    const msg = q.wrong.length ? "Ya, itu cara yang baik. 👍" : "Bagus! Itu adab yang mulia. ❤️";
+    speak(msg); return draw(msg);
+  }
+  q.wrong.push(v); K27.bad(); speak(q.tip); draw(q.tip);
+}
+
+/* ===================== KEPUTUSAN ===================== */
+function result(){
+  const n = S.rounds.length, stars = K27.starsFor(S.score, n);
+  const best = load("k27-ksk-best", {}); if(stars > (best[S.lv]||0)){ best[S.lv] = stars; save("k27-ksk-best", best); }
+  const before = load("k27-ksk-coins", 0), after = before + S.coins;
+  save("k27-ksk-coins", after);
+  const up = shopFor(after) > shopFor(before) ? SHOPS[shopFor(after)] : null;
+  const msg = stars===3 ? "Cemerlang! Semua pelanggan gembira." : stars===2 ? "Bagus! Sedikit lagi untuk tiga bintang." : "Setiap kali berlatih, kamu jadi lebih pandai. Cuba lagi!";
+  app.innerHTML = `<div class="result">
+    ${K27.starsHTML(stars)}
+    <h2>${up?`Tahniah! Kedai kamu kini ${up[2]} ${up[1]}`:"Kedai ditutup!"}</h2><p>${msg}</p>
+    <div class="triad">
+      <div>📖 Membaca<b>${S.score} / ${n}</b></div>
+      <div>❤️ Adab<b>${S.adab} / ${ADAB_AT.length}</b></div>
+      <div>🪙 Syiling<b>+${S.coins}</b></div>
+    </div>
+    <div class="row"><button class="next" data-act="again" style="margin:0">Buka kedai lagi</button>
+    <button class="ghost" data-act="home" style="font-size:18px;padding:12px 22px">Pilih tahap lain</button></div></div>`;
+  stars===3 ? K27.fanfare() : K27.good();
+}
+
+/* ===================== INTERAKSI ===================== */
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const a = b.dataset.act;
+  if(a==="start") return start(+b.dataset.lv);
+  if(a==="home") return home();
+  if(a==="again") return start(S.lv);
+  if(a==="sound"){ K27.toggleSound(); return draw(); }
+  if(a==="say"){
+    if(S.phase==="adab") return speak(S.aq.text);
+    const r = S.rounds[S.i]; return speak(r.sentence ? r.w : `Saya mahu beli ${r.w}.`);
+  }
+  if(a==="next"){
+    if(S.phase==="build" && ADAB_AT.includes(S.i)) return startAdab();
+    S.i++; return S.i>=S.rounds.length ? result() : round();
+  }
+  if(a==="adab") return pickAdab(b.dataset.v);
+  if(a==="tile"){
+    const x = S.tiles[+b.dataset.id], k = S.filled.indexOf(null);
+    if(x.used || k<0) return;
+    x.used = true; S.filled[k] = x.id;
+    if(!S.rounds[S.i].sentence) speak(x.t);
+    if(!S.filled.includes(null)){
+      const built = S.filled.map(id=>S.tiles[id].t);
+      return built.every((t,j)=>t===S.parts[j]) ? win() : wrong();
+    }
+    return draw();
+  }
+  if(a==="unslot"){
+    const k = +b.dataset.k, id = S.filled[k]; if(id===null || k<S.locked) return;
+    S.tiles[id].used = false; S.filled[k] = null; return draw();
+  }
+});
+
+K27.boot({ title:"Kedai Suku Kata", titleHTML:TITLE, salt:"ksk-v1", store:"ksk-key", placeholder:"KSK-XXXX-XXXX",
+  wa:"Salam, saya nak beli JoMain Kedai Suku Kata.", hashes:["97928f81095962e4043dc82c9355d1bf682afcdf50b5b245498e1b0e386fa97a", "e8a8fca460a659991b10cb80e938c38299621b407a42e72ae53d322bc704c02c", "fb488e924a8dbf17f303842eb65a28239f6999150c79467be0da3c29287446c5", "56dd47f81b9273dccaa9254ac021e4e5cddeea39a4812c7c8f932b3503201485", "23877d35dd74e45a97fb0b374828a5f1f52546238adc9801885d1accddbe6730", "1b2cc017786a11cb1c0cdbeaa46522021f77f86d00f69a4b989435c506920ff7", "73edb3accd77f743fd7cea17f16fe5737bb22d4192db476fb13efcb4fa877f5f", "5a3f0c229eb10470f2ab01fdde1d9b35f3276efee06aabdf44074ede9b617dc5", "3552582b4b26eda2ace04e6e764a3e8a89f31e1ad0f5db3d8d0e5ce9942d58a5", "4ab8c4352bbd39d024156b74c2e96a63c4fe39d7117b7bba2bec5a386630c418", "92c63562c2d2c12d4541a52bc24ab8cad95e898bd373b8a731c8cdc53ee45a7b", "045326e00e1b35b531b8eeacb90e4828b7d7a144d3b9d52d7f1fef6a8b987729", "fd90b476bf04b207662b1414eaf9f8ab74213788efd10af117e0c7366dd506ab", "82ce636b4d0c7d201aad55db18f50474534fa2362faa2fb50631f231f6996760", "cb50e53a0f74649665d734ec908d61b0d826fa027e88d159dc934052b6851630", "3bc1cd795c81667bf3748da0185f2ce112b4beb8783f1cca800cca8e6eb2ac5a", "547735c83c77c096330f389163ab35c8e22d8776f5d3e210cf3bee04d02475d5", "fc72c6520d1a06189f9a2fbe08be1e46c844205ff2044f6e440ecc898d2714d6", "3453e96443b86c162a8769faf231d358c72150f82f21ce16261fa0bf2999aa88", "b7dd1ba0cd1101500a4ca86cc5c082ab37dc20a3d5e09f5b4bb510b587bd91f0", "857a479b7cf6d9091349dfa426edc153673829863b860ddfc7ff4b2afd17ac88", "c6b41d8d6a8595dc96d8039b6cd0367b1939b112819c9be967d943ea0b827186", "e49f50cd0e15a39ce3592d4383a5d071bd4518e53511dccedb486833bfbe56d8", "be36171fca52a00d847ba5f557bad5d907446ec9240c0485f354e71959e6b5ff", "ae75cb74e523c8798c3939ac52f38186b5fea23d67d23aa82e071117f13cdffe", "c75f13e17246e4a4554cf85557a6898bcff9732f592560fd7f817118d06500fd", "526863174e84e056fa39ef66b0e1c3976ad46e77c3a3f3042dccfe8398466f89", "21dae99215fd3b9b4d3582e914ef10866d792b7a2943c81bdf1c2a6216c1f0b9", "4a6dc72500b00ef5f45bc221fe51f66dccfa27567b3d73e0c1f557ada6b84c29", "77b9f298e5f3babb107ca3dfdadb9157cc2e8d5d4a24b37753fcb089922de70a", "7a8c180e691ccc5c1dde17102db6fc374b2d7796777eabeb3b857a7855d8d9e0", "96acffd6de8478f86e519365682e2d1638adfea4d2749943623fdb894f72065c", "2201cb68a4f5bf6ed49a50a717e4de747169c5a6a5d75f865c0e46e388b2c0a8", "4899fda58cf09f90343da20c85ade73bb8e3bb1394e3fd6979dfa7d9b2cefa9d", "751c2fbc0e774cf3570a9952a3fbc08a921a811567680fae3f0e70c1a0103351", "50f17e009d06d3f3ce5c99e394930b7b7056eca095c828b2bee46d482cc284b2", "bfc6d288a44779f333547d74db4c40c09e1be69090ff6731e65f9a5c2966faca", "2a3903d2268baa6393266b3fc651d6e60a3fecd472523266938b6d5381c4d348", "7a2ee85e594f4ca78612e181e815e0d6b71f6b87a025ba02707bfd172b35dbcc", "b838ff43a4024103d1eb43e7a73a9b9b5eb10a3de27692a74808edd2d6f7eaee", "538d335cbb120a7aee075969c1a41822cb760e64415e1236fd3e926d460334ce", "779b218788c67c2e4ab89d83515a730805abad45fc9d5b955f212fb6d056f05b", "7c4aaec9c4c6d26c4149b80e7181fcb423a438ea1dc54ddd5d4e692cb03abcc9", "801e6a5be1c5b10243ac458bbb010c01d95afbaa91a4469a0d17ba8004592418", "fecc612a9c2b5f20897e31b9088528620324b5498790bc08e329a457d468f9f2", "07b212754dd074609dc3d0093c4bac37801b7263f22fa6ed788916ed12c543b5", "dee14f154551926ec10629322d6a1c9c4a1270c0196c78ea8261dfdadf7c6b7c", "652cfcd61d00b33902fe2841176578f66ba0581b75b5024a6ee4e78bebcffa03", "b5584028a3c35258fd936c27b73a9b91d3f33ba2c23dc77443117b2422262519", "efc5d925724188564a376411a036d1d4d26fdf3ead5ec2b16475be71d4dfa9b5"] }, home);
+</script>
+</body>
+</html>

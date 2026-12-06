@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JoMain Suku Kata</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFCFF; --line:#D3E1F5; --margin:#F2958C;
+  --ink:#1F3A93; --ink-soft:#5A6BA3;
+  --tile:#FFD23F; --tile-ink:#1F3A93; --tile-edge:#1F3A93;
+  --card:#FFFFFF; --slot:#EEF3FC;
+  --ok:#17905A; --ok-bg:#DCF4E7; --bad:#C93A30; --bad-bg:#FDE4E1;
+  --focus:#E4574B;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#131D3B; --line:#1F2C55; --margin:#6E3434;
+    --ink:#E9EEFF; --ink-soft:#A5B2DA;
+    --tile:#FFD23F; --tile-ink:#14203F; --tile-edge:#0B1229;
+    --card:#1A2650; --slot:#22305C;
+    --ok:#52D89C; --ok-bg:#15392F; --bad:#FF8177; --bad-bg:#41201E;
+    --focus:#FFD23F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131D3B; --line:#1F2C55; --margin:#6E3434;
+  --ink:#E9EEFF; --ink-soft:#A5B2DA;
+  --tile:#FFD23F; --tile-ink:#14203F; --tile-edge:#0B1229;
+  --card:#1A2650; --slot:#22305C;
+  --ok:#52D89C; --ok-bg:#15392F; --bad:#FF8177; --bad-bg:#41201E;
+  --focus:#FFD23F;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--paper)}
+body{
+  margin:0;min-height:100vh;color:var(--ink);
+  font-family:"Fredoka","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(90deg,transparent 34px,var(--margin) 34px,var(--margin) 36px,transparent 36px),
+    repeating-linear-gradient(180deg,transparent 0 39px,var(--line) 39px 40px);
+}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+main{max-width:620px;margin:0 auto;padding:18px 16px 40px 50px}
+
+/* Header */
+.centre{display:flex;align-items:center;gap:10px;color:var(--ink-soft);font-size:15px}
+.logo{width:42px;height:42px;border-radius:50%;border:2px dashed var(--ink-soft);display:grid;place-items:center;font-size:11px}
+.title{margin:22px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.title .t{font-family:"Andika",sans-serif;font-weight:700;font-size:clamp(28px,7vw,40px);background:var(--tile);color:var(--tile-ink);
+  border:3px solid var(--tile-edge);border-bottom-width:7px;border-radius:12px;padding:0 12px;line-height:1.35}
+.title .t:nth-child(1){transform:rotate(-4deg)}
+.title .t:nth-child(2){transform:rotate(3deg)}
+.title .t:nth-child(3){transform:rotate(-2deg);margin-left:6px}
+.title .t:nth-child(4){transform:rotate(4deg)}
+.title .word{font-size:clamp(28px,7vw,40px);font-weight:700;margin-left:8px}
+.lede{color:var(--ink-soft);margin:10px 0 28px;font-size:17px;line-height:1.5}
+
+/* Mode choice */
+.modes{display:grid;gap:14px}
+.mode{display:flex;gap:16px;align-items:center;text-align:left;background:var(--card);border:3px solid var(--ink);
+  border-radius:18px;padding:18px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.mode:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.mode .ic{font-size:40px}
+.mode b{display:block;font-size:22px}
+.mode span{color:var(--ink-soft);font-size:16px}
+
+/* Game bar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.ghost{background:transparent;border:2px solid var(--ink-soft);border-radius:999px;padding:6px 14px;font-size:15px;color:var(--ink-soft)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink-soft)}
+.dot.done{background:var(--ok);border-color:var(--ok)}
+.dot.miss{background:var(--bad);border-color:var(--bad)}
+.dot.now{border-color:var(--ink);background:var(--tile)}
+.score{font-weight:600;font-size:18px;white-space:nowrap}
+
+.picture{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px;text-align:center;position:relative}
+.emoji{font-size:clamp(84px,24vw,120px);line-height:1.1}
+.speak-btn{display:none;position:absolute;right:12px;top:12px;align-items:center;gap:6px;background:var(--slot);border:2px solid var(--ink-soft);
+  border-radius:999px;padding:6px 12px;font-size:15px}
+.can-speak .speak-btn{display:inline-flex}
+.ask{margin:22px 0 12px;font-size:19px;font-weight:600}
+
+/* Build mode */
+.slots{display:flex;gap:10px 22px;flex-wrap:wrap;justify-content:center;min-height:72px}
+.slot{min-width:76px;height:68px;border:3px dashed var(--ink-soft);border-radius:14px;background:var(--slot);
+  font-family:"Andika",sans-serif;font-size:32px;font-weight:700;color:var(--ink);padding:0 10px}
+.slot.full{border-style:solid;border-color:var(--tile-edge);background:var(--tile);color:var(--tile-ink)}
+.slots.ok .slot{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.slots.no{animation:shake .45s}
+.tiles{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+.tile{font-family:"Andika",sans-serif;font-weight:700;font-size:32px;min-width:76px;height:68px;padding:0 14px;
+  background:var(--tile);color:var(--tile-ink);border:3px solid var(--tile-edge);border-bottom-width:7px;border-radius:14px;transition:transform .08s}
+.tile:active{transform:translateY(3px);border-bottom-width:4px}
+.tile[disabled]{opacity:.18;cursor:default}
+
+/* Spelling mode */
+.opts{display:grid;gap:12px}
+.opt{font-family:"Andika",sans-serif;font-size:32px;font-weight:700;background:var(--card);border:3px solid var(--ink);
+  border-radius:16px;padding:10px;box-shadow:0 5px 0 var(--ink);letter-spacing:.04em}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);box-shadow:0 5px 0 var(--ok)}
+.opt.no{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);box-shadow:0 5px 0 var(--bad);text-decoration:line-through}
+
+.feedback{min-height:34px;text-align:center;margin-top:18px;font-size:21px;font-weight:600}
+.feedback.ok{color:var(--ok)} .feedback.no{color:var(--bad)}
+.next{display:block;margin:12px auto 0;background:var(--ink);color:var(--paper);border:none;border-radius:999px;padding:14px 34px;font-size:20px;font-weight:600}
+
+/* Results */
+.result{text-align:center;padding-top:20px}
+.stars{font-size:62px;letter-spacing:6px}
+.stars .off{filter:grayscale(1);opacity:.25}
+.result h2{font-size:30px;margin:12px 0 6px}
+.result p{color:var(--ink-soft);font-size:18px;margin:0 0 26px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+.clue{font-family:"Andika",sans-serif;font-size:20px;line-height:1.45;margin:8px auto 0;max-width:32ch}
+.grp{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center;align-items:center}
+.hy{font-family:"Andika",sans-serif;font-size:34px;font-weight:700;margin-left:4px}
+.menu-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.menu-head h2{margin:0;font-size:24px}
+.units h3{font-size:17px;color:var(--ink-soft);margin:24px 0 10px;font-weight:600}
+.unit{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);
+  border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin-bottom:10px;font-size:18px;font-weight:600}
+.unit small{color:var(--ink-soft);font-weight:500;font-size:14px;white-space:nowrap}
+.unit.all{background:var(--tile);color:var(--tile-ink);border:3px solid var(--tile-edge);border-bottom-width:6px;margin-top:18px}
+.unit.all small{color:var(--tile-ink)}
+@media (max-width:480px){
+  .slot,.tile{min-width:52px;height:58px;font-size:25px;padding:0 8px}
+  .tile{border-bottom-width:6px}
+  .grp{gap:6px}
+}
+
+/* Access code screen */
+.gate{max-width:440px}
+.gate label{display:block;font-weight:600;font-size:19px;margin:6px 0 10px}
+.key{width:100%;font-family:"Andika",sans-serif;font-size:28px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  text-align:center;padding:12px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink)}
+.key:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.key.bad{border-color:var(--bad);animation:shake .45s}
+.gate .next{margin:16px 0 0;width:100%}
+.gate .err{color:var(--bad);font-weight:600;min-height:26px;margin-top:12px;font-size:17px}
+.gate .hint{color:var(--ink-soft);font-size:15px;line-height:1.5;margin-top:6px}
+
+footer{margin-top:44px;color:var(--ink-soft);font-size:13px;line-height:1.5}
+
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.ck-back{display:block;max-width:620px;margin:0 auto;padding:10px 16px 0 50px;font:600 15px "Fredoka",system-ui,sans-serif;color:var(--ink-soft);text-decoration:none}
+.ck-back::before{content:"‹ "}
+.hint a{color:var(--ink);font-weight:700}
+</style>
+<!-- Cloudflare Web Analytics (tidak dikira untuk pemilik) -->
+<script>(function(){try{var q=location.search;if(/[?&]saya=1\b/.test(q)){localStorage.setItem("jm-owner","1");alert("Peranti ini tidak akan dikira dalam statistik JoMain.");}if(/[?&]saya=0\b/.test(q)){localStorage.removeItem("jm-owner");}if(localStorage.getItem("jm-owner")==="1")return;}catch(e){}var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token": "8bb16f8b55ca4e7fabb2da018b9d0c80"}');document.head.appendChild(s);})();</script>
+<script src="../assets/ref.js"></script>
+</head>
+<body>
+<a class="ck-back" href="../kedai.html">Kembali ke kedai</a>
+<main id="app"></main>
+<script>window.JM_SCOPE="tahun1";window.JM_STORE="skc-key";</script>
+<script src="../assets/pass.js"></script>
+<script src="../assets/demo.js"></script>
+<script src="../assets/voice.js"></script>
+
+<script>
+/* ===== Tetapan pusat (tukar untuk setiap pelanggan) ===== */
+const CENTRE = { name: "Nama Tadika / Pusat Tuisyen Anda", logoText: "LOGO" };
+
+/* ===== Senarai perkataan mengikut unit: ["suku.kata", gambar, petunjuk] ===== */
+const UNITS = [
+  { id:"u1", tema:"Tema 1", name:"Unit 1: Keluargaku Sayang", words:[
+    ["a.yah","👨","Bapa kita."],["i.bu","👩","Emak yang melahirkan kita."],
+    ["a.bang","👦","Adik-beradik lelaki yang lebih tua."],["ka.kak","👧","Adik-beradik perempuan yang lebih tua."],
+    ["a.dik","👶","Adik-beradik yang lebih muda."],["ne.nek","👵","Ibu kepada ayah atau ibu kita."],
+    ["da.tuk","👴","Ayah kepada ayah atau ibu kita."],["pak cik","🧔","Abang atau adik lelaki kepada ayah dan ibu."],
+    ["mak cik","🧕","Kakak atau adik perempuan kepada ayah dan ibu."],["se.pu.pu","🧒","Anak kepada pak cik atau mak cik kita."]
+  ]},
+  { id:"u2", tema:"Tema 1", name:"Unit 2: Bergembira dengan Keluarga", words:[
+    ["ta.pai","🍚","Makanan manis daripada pulut yang diperam."],["ca.koi","🥖","Kuih goreng yang panjang, sedap dicicah kopi."],
+    ["du.ri.an","🌳","Raja buah yang berduri dan berbau kuat."],["li.mau","🍋","Buah masam, airnya dibuat minuman."],
+    ["ha.ru.an","🐟","Ikan air tawar yang sesuai dibuat sup."],["se.rai","🌿","Tumbuhan wangi untuk masakan kari."],
+    ["ha.li.a","🌱","Rempah yang terasa pedas dan panas."],["al.ma.ri","🚪","Tempat menyimpan baju."],
+    ["gam.bar","🖼️","Lukisan atau foto yang digantung di dinding."],["pi.a.no","🎹","Alat muzik yang ada banyak kekunci."],
+    ["ke.ru.si","🪑","Tempat kita duduk."],["se.lu.ar","👖","Pakaian yang dipakai pada kaki."],
+    ["me.ja","📝","Kita makan dan menulis di atasnya."]
+  ]},
+  { id:"u3", tema:"Tema 1", name:"Unit 3: Bercuti di Kampung", words:[
+    ["ping.gan","🍽️","Tempat meletakkan nasi semasa makan."],["tu.dung sa.ji","🧺","Penutup makanan supaya lalat tidak hinggap."],
+    ["bang.ku","🪵","Tempat duduk panjang tanpa penyandar."],["pe.nya.pu","🧹","Alat untuk membersihkan lantai."],
+    ["su.rat kha.bar","📰","Kertas berita yang dibaca setiap pagi."],["tra.di.si","🏮","Adat yang diamalkan sejak dahulu."],
+    ["ke.lu.pis","🍙","Kuih pulut berbalut daun dari Sabah."],["tra.di.si.o.nal","🪘","Baju kurung ialah pakaian ___."],
+    ["ta.ri.an su.ma.zau","💃","Persembahan tradisional kaum Kadazandusun di Sabah."]
+  ]},
+  { id:"u4", tema:"Tema 2: Masyarakat Muhibah", name:"Unit 4: Rakan Sekelas", words:[
+    ["ka.wan","🧑‍🤝‍🧑","Orang yang selalu bermain bersama kita."],["pa.dang","⚽","Kawasan luas berumput untuk bersukan."],
+    ["stor su.kan","🏀","Bilik menyimpan bola, raket dan jaring."],["pe.ja.bat","🏢","Tempat guru besar dan kerani bekerja."],
+    ["ko.ri.dor","🚶","Laluan di hadapan bilik darjah."],["bi.lik kaun.se.ling","💬","Tempat murid berbincang masalah dengan guru."],
+    ["tan.das","🚻","Tempat membuang air dan mencuci tangan."],["mak.mal kom.pu.ter","💻","Bilik untuk belajar menggunakan tetikus dan papan kekunci."],
+    ["kan.tin","🍛","Tempat membeli makanan semasa waktu rehat."],["ha.di.ah","🎁","Barang yang diberikan sempena hari jadi."],
+    ["sa.ha.bat","🤝","Kawan yang sangat rapat."]
+  ]},
+  { id:"u5", tema:"Tema 2: Masyarakat Muhibah", name:"Unit 5: Tolong-menolong", words:[
+    ["to.long","🙋","Ali, ___ saya angkat beg ini."],["ta.man","🌷","Kawasan yang ada bunga dan pokok."],
+    ["ban.tu","🤲","Kita mesti ___ ibu di dapur."],["ang.kat","🏋️","Abang ___ kotak yang berat itu."],
+    ["ka.in","🧵","Bahan untuk membuat baju."],["pa.pan ge.long.sor","🎢","Alat permainan untuk meluncur turun."],
+    ["a.ma.lan","✨","Bersedekah ialah ___ yang baik."],["mu.li.a","💖","Menolong orang ialah perbuatan yang ___."],
+    ["ber.ma.in","🤸","Kanak-kanak suka ___ di taman."],["hu.tan","🌲","Kawasan yang dipenuhi pokok besar."],
+    ["je.rat","🪤","Perangkap untuk menangkap binatang."],["ji.ran","🏘️","Orang yang tinggal di sebelah rumah kita."],
+    ["kun.ci","🔑","Alat untuk membuka pintu."]
+  ]},
+  { id:"u6", tema:"Tema 2: Masyarakat Muhibah", name:"Unit 6: Buku Segalanya", words:[
+    ["per.pus.ta.ka.an","📚","Tempat meminjam dan membaca buku."],["pe.san","💬","Ibu ___ supaya saya pulang awal."],
+    ["bu.ku","📘","Kita membacanya untuk mendapat ilmu."],["mem.ba.ca","📖","Saya suka ___ buku cerita."],
+    ["ker.ja se.ko.lah","✏️","Tugasan daripada guru untuk disiapkan di rumah."],["ta.man re.kre.a.si","🏞️","Tempat awam untuk beriadah bersama keluarga."]
+  ]},
+  { id:"u7", tema:"Tema 3: Pentingkan Kesihatan dan Kebersihan", name:"Unit 7: Telitinya Rizal", words:[
+    ["ke.mas","🛏️","Bilik yang tersusun rapi ialah bilik yang ___."],["ram.but","💇","Tumbuh di atas kepala kita."],
+    ["be.rus gi.gi","🪥","Alat untuk membersihkan gigi."],["mu.lut","👄","Kita makan dan bercakap menggunakan ___."],
+    ["gu.si","🦷","Bahagian merah jambu tempat gigi tumbuh."],["ba.suh","🧼","___ tangan sebelum makan."],
+    ["bi.las","🚿","Selepas menggosok gigi, ___ mulut dengan air."],["lap","🧽","___ meja yang basah dengan kain."],
+    ["ke.dai","🏪","Tempat kita membeli barang."]
+  ]},
+  { id:"u8", tema:"Tema 3: Pentingkan Kesihatan dan Kebersihan", name:"Unit 8: Menu Sihat", words:[
+    ["ma.sa.kan i.bu","🍲","Makanan yang dimasak oleh emak di rumah."],["ma.ka.nan ke.su.ka.an","😋","Nasi lemak ialah ___ saya."],
+    ["na.si","🍚","Makanan ruji orang Malaysia."],["a.yam","🐔","Haiwan yang bertelur dan ada bulu pelepah."],
+    ["ro.ti","🍞","Dibuat daripada tepung lalu dibakar."],["bu.ah-bu.a.han","🍇","Epal, oren dan pisang ialah ___."],
+    ["ber.kha.si.at","💪","Sayur-sayuran ialah makanan yang ___."],["vi.ta.min","🍊","Buah oren kaya dengan ___ C."],
+    ["ga.ram mi.ne.ral","🥛","Susu mengandungi ___ seperti kalsium."],["tem.bi.kai","🍉","Buah besar berkulit hijau dan berisi merah."],
+    ["pe.nya.kit","🤒","Demam dan selsema ialah sejenis ___."],["meng.go.reng","🍳","Ibu ___ telur di dalam kuali."],
+    ["mem.ba.kar","🔥","Ayah ___ ayam di atas arang."],["ke.ber.si.han","🧼","Kita mesti menjaga ___ diri setiap hari."]
+  ]},
+  { id:"u9", tema:"Tema 3: Pentingkan Kesihatan dan Kebersihan", name:"Unit 9: Kita Cergas", words:[
+    ["ber.pe.luh","💦","Selepas berlari, badan saya ___."],["ber.se.nam","🏃","Kita ___ setiap pagi supaya sihat."],
+    ["ke.ba.i.kan","👍","Bersenam membawa banyak ___ kepada badan."],["a.yam tam.ba.tan","🏅","Ali ialah ___ pasukan bola sepak sekolah."],
+    ["ba.ik ha.ti","💗","Mak cik itu ___ kerana suka menolong."],["di.ba.suh","👕","Baju kotor mesti ___ dengan sabun."]
+  ]},
+  { id:"u10", tema:"Tema 4: Keselamatan", name:"Unit 10: Pastikan Selamat", words:[
+    ["ber.ha.ti-ha.ti","⚠️","___ semasa melintas jalan."],["ber.was.pa.da","👀","Kita mesti ___ apabila bertemu orang yang tidak dikenali."],
+    ["ka.pal ter.bang","✈️","Kenderaan yang terbang di udara."],["la.pa.ngan ter.bang","🛫","Tempat pesawat berlepas dan mendarat."],
+    ["ka.bin","💺","Ruang penumpang di dalam pesawat."],["ja.ket ke.se.la.ma.tan","🦺","Dipakai supaya kita terapung di dalam air."]
+  ]},
+  { id:"asas", tema:"Latihan tambahan", name:"Perkataan asas", words:[
+    ["ba.ju","👕"],["bo.la","⚽"],["ka.ki","🦶"],["ma.ta","👁️"],["i.kan","🐟"],
+    ["e.pal","🍎"],["ku.cing","🐱"],["ru.mah","🏠"],["pi.sang","🍌"],["bu.nga","🌸"],["ga.jah","🐘"],["bu.lan","🌙"],
+    ["ka.sut","👟"],["pa.yung","☂️"],["te.lur","🥚"],["ka.tak","🐸"],["ti.kus","🐭"],["ka.pal","🚢"],["po.kok","🌳"],
+    ["ar.nab","🐰"],["kam.bing","🐐"],["ke.re.ta","🚗"],["se.ko.lah","🏫"],["ha.ri.mau","🐯"],["ma.ta.ha.ri","☀️"],
+    ["ke.la.pa","🥥"],["ba.si.kal","🚲"]
+  ]}
+];
+function parseWord(e){
+  const parts = e[0].split(/([ -])/);
+  const groups = parts.filter((_,i)=>i%2===0).map(x=>x.split("."));
+  const seps = parts.filter((_,i)=>i%2===1);
+  let w = ""; groups.forEach((g,i)=>{ w += g.join("") + (seps[i]||""); });
+  return { w, groups, seps, syl: groups.flat(), emoji: e[1], clue: e[2] || "" };
+}
+UNITS.forEach(u=>{ u.items = u.words.map(parseWord); });
+const ALL = UNITS.flatMap(u=>u.items);
+const ROUNDS = 10;
+
+/* ===== Kod akses (hanya hash disimpan, bukan kod sebenar) ===== */
+const KEY_SALT = "skc-v1";
+const KEY_HASHES = new Set(["c298a631111c3fcdf0ad43fbbd80eae3adb9b8ccac3e2e3391331d40eabc0655", "c6a4bea0d26551a1525abe4e55697d0b935b52acdbf355ff72e1fde5450b0b21", "5c7a5e15a183292d24fdf788d6b60af9039ef833c30732b24fdec714837729cf", "fd50e1e9337a2d8d1e5f12655a40eb1cb8e087a5a919d9bc37952d04ef7aafa5", "0d5053d1fb46a767e20b8f964f4a7a46f7e6c7bdb3d1cc55bbfcc65f37a9d509", "8cd56212b781d777e9c43402519de4906291007e1990fefcf2f3e2a5d8883db2", "a70d07958d85b61d4dce0b1faef6d3132e830d465b74554d37d22391d630d1eb", "5fe5dbfb13afd45d36f8a2925e541151bc0f62d6b7d18b8228b8f32493daa09f", "737bc1825f423b387871127eb0310caa5c562d3c7bb751d8e4048ad22623fc4a", "a7a9375a8e3ec726eb2f443496721cff29809c5ba85cf6616056073c4d1c2a3d", "1125130df7df0a209c2b78769923f7853d2d7d1d093e093c0cd01d6026ea8e5c", "87b8435c646b56342b181cf05bd19efad3448c6fe2dba6cb8de7fa532085fd35", "baf8b2908b4cd1d74951ffce3d137b4889f6b56a6f6305bfab2c89f66c0616b7", "76a1e053bb5945a440b6a550700cb9be925eba376381f0275723be5a9abbbb88", "3f4cb124adef8bff16c07db7db15a0abb01f26accd1e3c8cbeb367b0a327aa42", "74ecf863859013c5983090edce8bdeecbccb0c5487883f48350ce08950734f8e", "27e0c3fa0578003e89573ca76e9262c578416f9c43790beb98322d2a45b49eaa", "dbf9526ff77e7921ea528f23ec0be569f5f5f4539633e1da631d955bb950e62c", "22c8ef3c3246dc7cf64ade865031b162641b1c1e9ec403934e2e6018b6550989", "59eae9fde41b25fd7b771428535fe8e2cb577645eaf49ea0345e716cffae8126", "dcba96dc639934c12e79d79f0892c166032b806700b042d687d06a5930e6b359", "abb1f479509379686b311dfb24b5555b775c66c63d1ce2fdc100c84e9194ae1a", "7bd71c3ec11bf59ea7f95231946c89c28e0c5029cb6a27cc8766fb8eae6d5041", "be0329aeb3492b6e20c53f15f07be8c87d863bc64d3edb2ad5a102cf2655f53c", "5c2be54a9e7c915ed5b441e141e1f1db1dcb3bd4eaf14f5a2f8478880d1fdee1", "586eb02093f947fab3715dd9471245aad08986f1672d1319e56af0a9bea1be5b", "47eddb827398b5e72f77d95da9da6b591ac5c578bc6bed28541bb127999121ff", "6f710752d1975dd37d4e91c389b6f6ab82ffdd40dcd52eac30fa8316ddb92496", "72bcbd897f5d6ec48a4011bd409893805ab5d5701a215e6ce19d6f7cab7d90fc", "419ad3d48893da0681d779119ff6c840e22fb884d907a2643ec1c4f9919ad9dd", "99dfd940e4366ea8ec441094cd840502bba5fb2f37ca51804e47dec40a78980d", "f06f9d3a6652e1c2c201e4be4f86c3f15833c049ce2a0b0ccac912badbfeba8d", "03235b9bb1d57afb56bf69e28eeff7d404b49bbb8583cdf52900efb89a62ab40", "cf4be47ae7ace23cde6f9a0f76c2f4eb0e49e870a772e0db2c8037e4b454241d", "57656f360bd839fed94c611b8a6d8bed7c0d2a1a3661c92bb559499747cfcf22", "3f936871c45c74f337561e10751c895aae87cd1d03b2fa2d0b35736fffc13fb8", "84d740f31f4a59764c2d55bea283441116bc36684300f3602172fd5c77ce3f52", "25772a5b69516e11af4476d79539756600f8a6369b1643944a6ed1a6be8012fb", "d76c50e6cafa531fe0c9bab745e77cdf7b81923f34afa005e2f609179be6ccb1", "706d9f4ba0f73335d4d3245d10457da0ce1a3668003f52c6ed68d8f1918ab1e3", "2da2652d536ec278ea9a3a1d124c00ae7b8b239f443735e982ddcf45a140b475", "82b346b290ef6e46b56c7fa51a0ec4859ea072b0db5e8994f74512dabc165c57", "9b2f13be5e798338af747942267da6b7b9e15cac4cc5ee0480635164aa71fb6c", "55440e8d615a1777586ad9b6ae3e55507b891f0c1481ca0105d0559b5dec7c49", "1a408e94bd105bb400fd57328144739fe7d578c03a4c969ffab2d5aeccb49fd6", "17d466ac808d3cd0bb2a5f497a2794136a9c103faf10267473b21b3d3d90bb9b", "2a73a5b2875e51c1657acb9685e6fcbeb0f14c82412250825e8273ea1540b17c", "c88ca02298fda8731373f45d236d85b3f09a9d954cc504893424640e6c8b3847", "21e7c5c1636d63a8f6e5f52efd90ef0922a5be4e4445bbfe9a16acd8c5d21fb7", "953dc9e4addd95f65dd3707255e2086c3b836a1e5d7a32bc6d818bda771cf018"]);
+async function sha256(t){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+async function checkKey(code){
+  const n = code.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(n.length < 8) return null;
+  const h = await sha256(KEY_SALT + n);
+  return (KEY_HASHES.has(h)?h:(window.jmPass?await jmPass.check(code):null));
+}
+function gate(){
+  app.innerHTML = `
+    <h1 class="title" aria-label="JoMain Suku Kata"><span class="t">Su</span><span class="t">ku</span><span class="t">Ka</span><span class="t">ta</span><span class="word">JoMain</span></h1>
+    <div class="gate">
+      <p class="lede">Masukkan kod akses untuk membuka permainan. Kod ini diberikan selepas pembayaran dan hanya perlu dimasukkan sekali pada setiap peranti.</p>
+      <label for="key">Kod akses</label>
+      <input id="key" class="key" placeholder="SKC-XXXX-XXXX" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="next" id="unlock">Buka permainan</button>
+      <div class="err" id="err" aria-live="polite"></div>
+      <p class="hint">Tiada kod? <a href='https://wa.me/601163927569?text=Salam%2C%20saya%20nak%20beli%20JoMain%20Suku%20Kata.' target='_blank' rel='noopener'>WhatsApp untuk beli</a>.</p>
+    </div>`;
+  const inp = document.getElementById("key"), err = document.getElementById("err"), btn = document.getElementById("unlock");
+  async function go(){
+    err.textContent = ""; inp.classList.remove("bad");
+    if(!(window.crypto && crypto.subtle)){ err.textContent = "Pelayar ini tidak menyokong semakan kod. Cuba buka dengan Chrome atau Safari."; return; }
+    btn.disabled = true;
+    const h = await checkKey(inp.value);
+    btn.disabled = false;
+    if(h){ try{ localStorage.setItem("skc-key", h); }catch(e){} tone([523,659,784]); home(); }
+    else { void inp.offsetWidth; inp.classList.add("bad"); err.textContent = "Kod tidak sah. Semak semula ejaan kod anda."; tone([220,185]); }
+  }
+  btn.addEventListener("click", go);
+  inp.addEventListener("keydown", e=>{ if(e.key==="Enter") go(); });
+  inp.focus();
+}
+function boot(){
+  let saved = null;
+  try{ saved = localStorage.getItem("skc-key"); }catch(e){}
+  if(saved && (KEY_HASHES.has(saved)||(window.jmPass&&jmPass.valid(saved)))) home(); else gate();
+}
+
+const app = document.getElementById("app");
+let S = {};
+let sound = true;
+try { sound = localStorage.getItem("skc-sound") !== "off"; } catch(e) {}
+
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+/* ===== Bunyi ===== */
+let ac;
+function tone(freqs){
+  if(!sound) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const t = ac.currentTime;
+    freqs.forEach((f,i)=>{
+      const o=ac.createOscillator(), g=ac.createGain(), s=t+i*0.12;
+      o.type="triangle"; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.22,s+0.02); g.gain.exponentialRampToValueAtTime(0.0001,s+0.26);
+      o.connect(g).connect(ac.destination); o.start(s); o.stop(s+0.3);
+    });
+  }catch(e){}
+}
+let voice = null;
+function loadVoices(){
+  if(!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices();
+  voice = vs.find(v=>/^ms/i.test(v.lang)) || vs.find(v=>/^id/i.test(v.lang)) || null;
+  document.body.classList.toggle("can-speak", !!voice);
+}
+if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function speak(text){
+  if(!sound || !voice) return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.voice=voice; u.lang=voice.lang; u.rate=0.8; speechSynthesis.speak(u); }catch(e){}
+}
+
+/* ===== Ejaan salah untuk mod 2 ===== */
+function misspell(w){
+  const c = new Set(), sw = {a:"e",e:"i",i:"e",o:"u",u:"o"};
+  for(let k=0;k<w.length;k++){ if(sw[w[k]]) c.add(w.slice(0,k)+sw[w[k]]+w.slice(k+1)); }
+  if(w.endsWith("h")) c.add(w.slice(0,-1));
+  if(w.includes("-")) c.add(w.replace("-"," "));
+  [["ng","n"],["c","s"],["kh","k"],["ny","n"],["sy","s"]].forEach(([x,y])=>{ if(w.includes(x)) c.add(w.replace(x,y)); });
+  c.delete(w);
+  let out = shuffle([...c]).slice(0,2);
+  for(let k=1;out.length<2 && k<w.length;k++){
+    if(/[bdfgjklmnprst]/.test(w[k])){ const v=w.slice(0,k)+w[k]+w.slice(k); if(v!==w && !out.includes(v)) out.push(v); }
+  }
+  return out;
+}
+
+/* ===== Skrin utama ===== */
+function home(){
+  app.innerHTML = `
+    <div class="centre"><div class="logo">${CENTRE.logoText}</div><div>${CENTRE.name}</div></div>
+    <h1 class="title" aria-label="JoMain Suku Kata"><span class="t">Su</span><span class="t">ku</span><span class="t">Ka</span><span class="t">ta</span><span class="word">JoMain</span></h1>
+    <p class="lede">Permainan membaca untuk murid Tahap 1, mengikut unit buku teks. Pilih permainan, kemudian pilih unit.</p>
+    <div class="modes">
+      <button class="mode" data-act="mode" data-mode="build"><span class="ic">🧩</span><span><b>Bina perkataan</b><span>Susun suku kata mengikut gambar dan petunjuk.</span></span></button>
+      <button class="mode" data-act="mode" data-mode="spell"><span class="ic">✏️</span><span><b>Pilih ejaan betul</b><span>Cari perkataan yang dieja dengan tepat.</span></span></button>
+    </div>
+    <footer>${ALL.length} perkataan dalam ${UNITS.length} kumpulan. Logo, nama pusat dan senarai perkataan boleh disesuaikan.</footer>`;
+}
+
+function unitMenu(){
+  const title = S.mode==="build" ? "Bina perkataan" : "Pilih ejaan betul";
+  let html = "", lastTema = "";
+  UNITS.forEach(u=>{
+    if(u.tema!==lastTema){ html += `<h3>${u.tema}</h3>`; lastTema = u.tema; }
+    html += `<button class="unit" data-act="start" data-unit="${u.id}">${u.name}<small>${u.items.length} perkataan</small></button>`;
+  });
+  app.innerHTML = `
+    <div class="menu-head"><button class="ghost" data-act="home">Kembali</button><h2>${title}</h2></div>
+    <div class="units">
+      <button class="unit all" data-act="start" data-unit="all">Semua unit, campur<small>${ALL.length} perkataan</small></button>
+      ${html}
+    </div>`;
+}
+
+function start(unitId){
+  const pool = unitId==="all" ? ALL : UNITS.find(u=>u.id===unitId).items;
+  const rounds = shuffle(pool).slice(0,ROUNDS).sort((x,y)=>x.syl.length-y.syl.length);
+  S = { mode:S.mode, unit:unitId, rounds, i:0, score:0, marks:[] };
+  round();
+}
+
+function bar(){
+  const n = S.rounds.length;
+  const dots = S.rounds.map((_,k)=>`<span class="dot ${k<S.i?(S.marks[k]?"done":"miss"):k===S.i?"now":""}"></span>`).join("");
+  return `<div class="bar">
+    <button class="ghost" data-act="units">Keluar</button>
+    <div class="dots" aria-label="Soalan ${S.i+1} daripada ${n}">${dots}</div>
+    <div class="score">⭐ ${S.score} <button class="ghost" data-act="sound" aria-label="${sound?"Matikan bunyi":"Hidupkan bunyi"}" style="margin-left:6px;padding:4px 10px">${sound?"🔊":"🔇"}</button></div>
+  </div>`;
+}
+
+function round(){
+  const r = S.rounds[S.i];
+  S.first = true; S.solved = false;
+  if(S.mode==="build"){
+    const unitPool = S.unit==="all" ? ALL : UNITS.find(u=>u.id===S.unit).items;
+    let pool = [...new Set(unitPool.flatMap(x=>x.syl))].filter(t=>!r.syl.includes(t));
+    if(pool.length<2) pool = [...new Set(ALL.flatMap(x=>x.syl))].filter(t=>!r.syl.includes(t));
+    const extra = shuffle(pool).slice(0,2);
+    S.tiles = shuffle([...r.syl,...extra]).map((t,k)=>({t,id:k,used:false}));
+    S.filled = Array(r.syl.length).fill(null);
+  } else {
+    S.opts = shuffle([r.w,...misspell(r.w)]);
+    S.wrong = [];
+  }
+  draw();
+}
+
+function draw(fb=""){
+  const r = S.rounds[S.i];
+  let body = "";
+  if(S.mode==="build"){
+    let idx = 0;
+    const slots = r.groups.map((g,gi)=>`<span class="grp">${g.map(()=>{
+      const k = idx++, id = S.filled[k], t = id===null ? "" : S.tiles[id].t;
+      return `<button class="slot ${id!==null?"full":""}" data-act="unslot" data-k="${k}" ${S.solved?"disabled":""} aria-label="Petak ${k+1}${t?": "+t:" kosong"}">${t}</button>`;
+    }).join("")}${r.seps[gi]==="-"?'<span class="hy">-</span>':""}</span>`).join("");
+    const tiles = S.tiles.map(x=>`<button class="tile" data-act="tile" data-id="${x.id}" ${x.used||S.solved?"disabled":""}>${x.t}</button>`).join("");
+    const nw = r.seps.filter(x=>x===" ").length+1;
+    const hint = nw>1 ? ` (${nw} patah perkataan)` : r.seps.includes("-") ? " (kata ganda)" : "";
+    body = `<p class="ask">Susun suku kata untuk gambar ini${hint}.</p>
+      <div class="slots ${S.solved?"ok":""}" id="slots">${slots}</div>
+      <div class="tiles">${tiles}</div>`;
+  } else {
+    const opts = S.opts.map(o=>{
+      const cls = S.solved && o===r.w ? "ok" : S.wrong.includes(o) ? "no" : "";
+      return `<button class="opt ${cls}" data-act="opt" data-v="${o}" ${S.solved||S.wrong.includes(o)?"disabled":""}>${o}</button>`;
+    }).join("");
+    body = `<p class="ask">Mana ejaan yang betul?</p><div class="opts">${opts}</div>`;
+  }
+  const last = S.i===S.rounds.length-1;
+  app.innerHTML = bar() + `
+    <div class="picture"><div class="emoji" role="img" aria-label="Gambar">${r.emoji}</div>
+      ${r.clue?`<p class="clue">${r.clue}</p>`:""}
+      <button class="speak-btn" data-act="say">🔈 Dengar</button></div>
+    ${body}
+    <div class="feedback ${fb.startsWith("Betul")?"ok":fb?"no":""}" aria-live="polite">${fb}</div>
+    ${S.solved?`<button class="next" data-act="next">${last?"Lihat keputusan":"Seterusnya"}</button>`:""}`;
+  if(S.solved){ const n=app.querySelector(".next"); n && n.focus(); }
+}
+
+function win(){
+  const r = S.rounds[S.i];
+  S.solved = true;
+  S.marks[S.i] = S.first;
+  if(S.first) S.score++;
+  tone([523,659,784]);
+  speak(r.w);
+  const msg = S.first ? ["Betul! Hebat! 🎉","Betul! Bagus sekali! 🌟","Betul! Teruskan! 💪"][Math.floor(Math.random()*3)] : `Betul! Jawapannya "${r.w}". 👍`;
+  draw(msg);
+}
+
+function result(){
+  const n = S.rounds.length, s = S.score, pct = s/n;
+  const stars = pct>=0.9?3:pct>=0.6?2:1;
+  const msg = stars===3 ? "Cemerlang! Kamu pandai membaca." : stars===2 ? "Bagus! Sedikit lagi untuk tiga bintang." : "Jangan putus asa. Cuba sekali lagi!";
+  app.innerHTML = `<div class="result">
+    <div class="stars" aria-label="${stars} bintang">${[1,2,3].map(k=>`<span class="${k<=stars?"":"off"}">⭐</span>`).join("")}</div>
+    <h2>Markah: ${s} / ${n}</h2><p>${msg}</p>
+    <div class="row"><button class="next" data-act="again" style="margin:0">Main lagi</button>
+    <button class="ghost" data-act="units" style="font-size:18px;padding:12px 22px">Pilih unit lain</button></div></div>`;
+  tone(stars===3?[523,659,784,1047]:[523,659]);
+}
+
+/* ===== Interaksi ===== */
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const act = b.dataset.act;
+  if(act==="mode"){ S = { mode:b.dataset.mode }; return unitMenu(); }
+  if(act==="units") return unitMenu();
+  if(act==="start") return start(b.dataset.unit);
+  if(act==="home") return home();
+  if(act==="again") return start(S.unit);
+  if(act==="sound"){ sound=!sound; try{localStorage.setItem("skc-sound",sound?"on":"off")}catch(err){} if(!sound&&"speechSynthesis" in window) speechSynthesis.cancel(); return draw(); }
+  if(act==="say") return speak(S.rounds[S.i].w);
+  if(act==="next"){ S.i++; return S.i>=S.rounds.length ? result() : round(); }
+
+  if(act==="tile"){
+    const x = S.tiles[+b.dataset.id], k = S.filled.indexOf(null);
+    if(x.used || k<0) return;
+    x.used = true; S.filled[k] = x.id; speak(x.t);
+    if(!S.filled.includes(null)){
+      const built = S.filled.map(id=>S.tiles[id].t);
+      if(built.every((t,j)=>t===S.rounds[S.i].syl[j])) return win();
+      S.first = false; tone([220,185]); draw("Belum tepat. Cuba lagi!");
+      const sl = document.getElementById("slots"); sl && sl.classList.add("no");
+      setTimeout(()=>{ S.filled.forEach(id=>{ if(id!==null) S.tiles[id].used=false; }); S.filled=S.filled.map(()=>null); draw("Belum tepat. Cuba lagi!"); },650);
+      return;
+    }
+    return draw();
+  }
+  if(act==="unslot"){
+    const k=+b.dataset.k, id=S.filled[k]; if(id===null) return;
+    S.tiles[id].used=false; S.filled[k]=null; return draw();
+  }
+  if(act==="opt"){
+    const v=b.dataset.v;
+    if(v===S.rounds[S.i].w) return win();
+    S.first=false; S.wrong.push(v); tone([220,185]); draw("Bukan itu. Cuba lagi!");
+  }
+});
+
+boot();
+</script>
+</body>
+</html>

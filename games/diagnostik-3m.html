@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JoMain Sejauh Mana Saya?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/k27.css">
+<style>
+.field{width:100%;font-size:22px;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);font-family:"Fredoka",sans-serif}
+.note{background:var(--card);border:2px dashed var(--ink-soft);border-radius:16px;padding:14px 16px;color:var(--ink-soft);font-size:16px;line-height:1.5;margin:18px 0}
+.note b{color:var(--ink)}
+.sentence{font-family:"Andika",sans-serif;font-size:clamp(24px,6.5vw,32px);font-weight:700;line-height:1.4}
+.count{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:320px;margin:0 auto;font-size:clamp(28px,8vw,38px)}
+.sum{font-size:clamp(26px,7vw,36px);line-height:1.3;letter-spacing:2px}
+.opt.pickd{background:var(--tile);color:var(--tile-ink);border-color:var(--tile-edge)}
+.section{text-align:center;padding-top:30px}
+.section .ic{font-size:90px;animation:pop .4s}
+.section h2{font-size:28px;margin:10px 0 4px}
+.section p{color:var(--ink-soft);font-size:18px;margin:0 0 24px}
+/* Laporan */
+.report h2{margin:6px 0 2px;font-size:26px}
+.report .sub{color:var(--ink-soft);margin:0 0 18px}
+.sum2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.sum2 div{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:12px;text-align:center}
+.sum2 b{display:block;font-size:34px}
+.sum2 span{color:var(--ink-soft);font-size:15px}
+.skill{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--card);border:2px solid var(--ink-soft);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+.skill .n{font-weight:600;font-size:17px}
+.skill .lv{font-weight:600;font-size:14px;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.lv.g{background:var(--ok-bg);color:var(--ok)} .lv.y{background:var(--mid-bg);color:var(--mid)} .lv.r{background:var(--bad-bg);color:var(--bad)}
+.skill .meter{grid-column:1/-1;height:10px;border-radius:999px;background:var(--slot);overflow:hidden}
+.skill .meter i{display:block;height:100%}
+.skill small{grid-column:1/-1;color:var(--ink-soft);font-size:14px}
+.recs{background:var(--card);border:3px solid var(--ok);border-radius:16px;padding:12px 16px;margin:18px 0}
+.recs h3{margin:4px 0 8px;font-size:19px}
+.recs li{margin:6px 0;line-height:1.45}
+.recs a{color:var(--ink);font-weight:700}
+.grp-h{font-size:16px;color:var(--ink-soft);margin:16px 0 8px;font-weight:600}
+</style>
+</head>
+<body>
+<a class="ck-back" href="../index.html">Laman utama JoMain</a>
+<main id="app"></main>
+<script src="../assets/k27.js"></script>
+<script>
+const { shuffle, rand, pick, esc, speak, load, save } = K27;
+const app = document.getElementById("app");
+const TITLE = `<span class="t">Se</span><span class="t">ja</span><span class="t">uh</span><span class="word">Mana Saya?</span>`;
+const PER = 4; // soalan bagi setiap kemahiran
+
+/* ===================== BANK SOALAN ===================== */
+const PICS = [["kucing","🐱"],["pisang","🍌"],["bola","⚽"],["gajah","🐘"],["rumah","🏠"],["ikan","🐟"],["telur","🥚"],
+  ["bulan","🌙"],["payung","☂️"],["katak","🐸"],["tikus","🐭"],["epal","🍎"],["nanas","🍍"],["lori","🚚"],["sudu","🥄"],["matahari","☀️"],["daun","🍃"]];
+const CASE = { B:"bdph", D:"dbpq", P:"pqbd", M:"mnwu", N:"nmuh", G:"gqjy", E:"eaco", A:"aeou", R:"rnmv", T:"tfli", H:"hnbk", Y:"yvgj" };
+const SYL2 = [["bo.la","⚽"],["bu.ku","📘"],["ro.ti","🍞"],["su.su","🥛"],["to.pi","🧢"],["ba.ju","👕"],["ka.ki","🦶"],["ma.ta","👁️"],["gi.gi","🦷"],["ku.da","🐴"],["pi.sau","🔪"],["sa.pu","🧹"]];
+const WORDS = [["kucing","🐱",["kuning","kacang","kucup"]],["rumah","🏠",["rumput","ramah","murah"]],["buku","📘",["baku","kuku","bubu"]],
+  ["bunga","🌸",["bunyi","bangun","bangsa"]],["kasut","👟",["kusut","kapal","kasar"]],["bulan","🌙",["bulat","buluh","balang"]],
+  ["ikan","🐟",["ikat","akan","iklan"]],["pisang","🍌",["pisau","pasang","pinggan"]],["telur","🥚",["teluk","tidur","lutut"]],
+  ["payung","☂️",["pagar","payah","kayu"]],["sekolah","🏫",["selalu","kolam","sekejap"]],["kereta","🚗",["kerana","ketam","peta"]]];
+const BLANKS = [["Ayah memandu ___.","kereta",["buku","pisang","kucing"]],["Ibu memasak di ___.","dapur",["padang","sungai","kelas"]],
+  ["Saya minum ___ setiap pagi.","susu",["kasut","meja","batu"]],["Adik tidur di atas ___.","katil",["pokok","bas","pinggan"]],
+  ["Kami belajar di ___.","sekolah",["kolam","hutan","laut"]],["Burung terbang di ___.","langit",["meja","almari","kasut"]]];
+const STORIES = [["Ali ada sebiji bola merah.","Apa warna bola Ali?","merah",["biru","hijau","kuning"]],
+  ["Mei Ling makan sebiji epal.","Apa yang Mei Ling makan?","epal",["roti","nasi","pisang"]],
+  ["Arjun pergi ke sekolah dengan basikal.","Arjun ke sekolah dengan apa?","basikal",["bas","kereta","kapal"]],
+  ["Kucing Tiara bernama Comel.","Siapa nama kucing Tiara?","Comel",["Tompok","Oren","Bulat"]],
+  ["Gadoh suka bermain bola di padang.","Di mana Gadoh bermain bola?","padang",["dapur","kelas","pasar"]]];
+const OBJ = ["🍎","⭐","🐟","🎈","🚗","🌸","🍬","🐥"];
+
+function numOpts(ans, lo, hi, spread=[1,2,10]){
+  const s = new Set([ans]);
+  let guard = 0;
+  while(s.size<4 && guard++<60){
+    const d = pick(spread) * (Math.random()<.5?-1:1), v = ans + d;
+    if(v>=lo && v<=hi) s.add(v);
+  }
+  for(let v=lo; s.size<4 && v<=hi; v++) s.add(v);
+  return shuffle([...s]);
+}
+const syl = w => w.split(".");
+const vowels = ["a","e","i","o","u"];
+function sylOpts(s){ // ganti vokal untuk pengecoh
+  const c = s.replace(/[aeiou]+$/,""), out = new Set([s]);
+  shuffle(vowels).forEach(v=>{ if(out.size<4) out.add(c+v); });
+  return shuffle([...out]);
+}
+
+const SKILLS = [
+  { id:"huruf", name:"Kenal huruf", grp:"Literasi", ic:"🔤", make(){
+    return shuffle([0,1,2,3]).map(k=>{
+      if(k<2){ const U = pick(Object.keys(CASE)); return { say:`Mana huruf kecil bagi huruf ${U}?`, html:`<div class="big" style="font-size:72px">${U}</div>`, ask:`Mana huruf kecil bagi huruf <b>${U}</b>?`, opts:shuffle(CASE[U].split("")), ans:U.toLowerCase() }; }
+      const [w,e] = pick(PICS), f = w[0], others = shuffle("abdegiklmnprstu".split("").filter(x=>x!==f)).slice(0,3);
+      return { say:`Ini gambar ${w}. ${w} bermula dengan huruf apa?`, html:`<div class="emoji">${e}</div>`, ask:"Perkataan untuk gambar ini bermula dengan huruf apa?", opts:shuffle([f,...others]), ans:f };
+    });
+  }},
+  { id:"sukukata", name:"Suku kata", grp:"Literasi", ic:"🧩", make(){
+    return shuffle(SYL2).slice(0,PER).map((x,k)=>{
+      const p = syl(x[0]), miss = k%2, shown = p.map((s,j)=>j===miss?"__":s).join(" ");
+      return { say:"Lengkapkan perkataan untuk gambar ini.", html:`<div class="emoji">${x[1]}</div><div class="big">${shown}</div>`, ask:"Pilih suku kata yang hilang.", opts:sylOpts(p[miss]), ans:p[miss] };
+    });
+  }},
+  { id:"perkataan", name:"Baca perkataan", grp:"Literasi", ic:"📖", make(){
+    return shuffle(WORDS).slice(0,PER).map(([w,e,d])=>({ say:"Pilih perkataan untuk gambar ini.", html:`<div class="emoji">${e}</div>`, ask:"Pilih perkataan untuk gambar ini.", opts:shuffle([w,...d]), ans:w, sm:false }));
+  }},
+  { id:"ayat", name:"Baca & faham ayat", grp:"Literasi", ic:"📝", make(){
+    const a = shuffle(BLANKS).slice(0,2).map(([s,w,d])=>({ say:"Baca ayat ini. Pilih perkataan yang sesuai.", html:`<div class="sentence">${s.replace("___","<u>&nbsp;?&nbsp;</u>")}</div>`, ask:"Pilih perkataan yang sesuai.", opts:shuffle([w,...d]), ans:w }));
+    const b = shuffle(STORIES).slice(0,2).map(([s,q,w,d])=>({ say:"Baca ayat ini, kemudian jawab soalan.", html:`<div class="sentence">${s}</div>`, ask:q, opts:shuffle([w,...d]), ans:w }));
+    return shuffle([...a,...b]);
+  }},
+  { id:"nombor", name:"Nombor hingga 100", grp:"Numerasi", ic:"🔢", make(){
+    const n = rand(7,18), o = pick(OBJ);
+    const q1 = { say:"Kira. Ada berapa semuanya?", html:`<div class="count">${Array(n).fill(`<span>${o}</span>`).join("")}</div>`, ask:"Ada berapa semuanya?", opts:numOpts(n,1,20,[1,2]), ans:n };
+    const t = rand(1,8), u = rand(t+1,9); // pasangan digit terbalik, contoh 47 dan 74
+    const s2 = new Set([t*10+u, u*10+t]); while(s2.size<4) s2.add(rand(10,99));
+    const opts2 = shuffle([...s2]);
+    const q2 = { say:"Mana nombor yang paling besar?", html:`<div class="emoji">⚖️</div>`, ask:"Mana nombor yang <b>paling besar</b>?", opts:opts2, ans:Math.max(...opts2) };
+    const a = rand(2,9)*10 - 1;
+    const q3 = { say:`Nombor apa selepas ${a}?`, html:`<div class="big">${a}, ❓</div>`, ask:`Nombor apa yang datang <b>selepas</b> ${a}?`, opts:shuffle([a+1, a-1, a+10, a-9]), ans:a+1 };
+    const pv = rand(21,98); const T = Math.floor(pv/10), U = pv%10;
+    const s4 = new Set([T]); [U, T*10, T+1, T-1, T+2].forEach(v=>{ if(s4.size<4 && v>0) s4.add(v); });
+    const q4 = { say:`Berapa puluh dalam nombor ${pv}?`, html:`<div class="big" style="font-size:64px">${pv}</div>`, ask:`Nombor ${pv} ada berapa <b>puluh</b>?`, opts:shuffle([...s4]), ans:T };
+    return [q1,q2,q3,q4];
+  }},
+  { id:"tambah", name:"Tambah", grp:"Numerasi", ic:"➕", make(){
+    const o = pick(OBJ), a = rand(2,5), b = rand(1,4);
+    const q1 = { say:"Berapa semuanya?", html:`<div class="sum">${o.repeat(a)} ➕ ${o.repeat(b)}</div>`, ask:"Berapa semuanya?", opts:numOpts(a+b,1,10,[1,2]), ans:a+b };
+    const c = rand(2,6), d = rand(1,10-c);
+    const q2 = { say:`${c} tambah ${d} sama dengan berapa?`, html:`<div class="big">${c} + ${d} = ?</div>`, ask:"Kira.", opts:numOpts(c+d,0,10,[1,2]), ans:c+d };
+    const e = rand(6,9), f = rand(4,9);
+    const q3 = { say:`${e} tambah ${f} sama dengan berapa?`, html:`<div class="big">${e} + ${f} = ?</div>`, ask:"Kira.", opts:numOpts(e+f,5,20,[1,2]), ans:e+f };
+    const g = rand(1,5)*10+rand(1,4), h = rand(1,3)*10+rand(1,5);
+    const q4 = { say:`${g} tambah ${h} sama dengan berapa?`, html:`<div class="big">${g} + ${h} = ?</div>`, ask:"Kira.", opts:numOpts(g+h,10,99,[1,10,11]), ans:g+h };
+    return [q1,q2,q3,q4];
+  }},
+  { id:"tolak", name:"Tolak", grp:"Numerasi", ic:"➖", make(){
+    const a = rand(5,9), b = rand(1,4);
+    const q1 = { say:`Ada ${a} belon. ${b} belon terbang. Tinggal berapa?`, html:`<div class="sum">${"🎈".repeat(a-b)}<span style="opacity:.3">${"🎈".repeat(b)}</span></div><p style="margin:8px 0 0">${b} belon terbang 💨</p>`, ask:`Ada ${a} belon. ${b} terbang. Tinggal berapa?`, opts:numOpts(a-b,0,10,[1,2]), ans:a-b };
+    const c = rand(5,10), d = rand(1,c-1);
+    const q2 = { say:`${c} tolak ${d} sama dengan berapa?`, html:`<div class="big">${c} − ${d} = ?</div>`, ask:"Kira.", opts:numOpts(c-d,0,10,[1,2]), ans:c-d };
+    const e = rand(11,18), f = rand(3,9);
+    const q3 = { say:`${e} tolak ${f} sama dengan berapa?`, html:`<div class="big">${e} − ${f} = ?</div>`, ask:"Kira.", opts:numOpts(e-f,0,20,[1,2]), ans:e-f };
+    const gT = rand(4,9), gU = rand(5,9), hT = rand(1,gT-1), hU = rand(1,gU);
+    const g = gT*10+gU, h = hT*10+hU;
+    const q4 = { say:`${g} tolak ${h} sama dengan berapa?`, html:`<div class="big">${g} − ${h} = ?</div>`, ask:"Kira.", opts:numOpts(g-h,0,99,[1,10,11]), ans:g-h };
+    return [q1,q2,q3,q4];
+  }}
+];
+
+/* ===================== ALIRAN ===================== */
+let S = {};
+
+function home(){
+  const last = K27.diag();
+  app.innerHTML = `
+    <span class="badge27">Percuma · Kurikulum 2027 · Tahap 1</span>
+    <h1 class="title" aria-label="Sejauh Mana Saya?">${TITLE}</h1>
+    <p class="lede">Ujian percuma 3M (membaca, menulis, mengira) untuk tahu sama ada anak sedia untuk Tahun 1. Lebih kurang 8 minit, 28 soalan. Tiada pendaftaran.</p>
+    <label for="nm" style="font-weight:600;font-size:18px;display:block;margin-bottom:8px">Nama anak (pilihan)</label>
+    <input id="nm" class="field" maxlength="30" value="${esc(load("k27-child",""))}" placeholder="Contoh: Aisyah" autocomplete="off">
+    <div class="note"><b>Untuk ibu bapa dan guru:</b> duduk bersama anak dan bacakan arahan jika perlu, tetapi jangan bantu menjawab. Jika anak tidak tahu, tekan <b>"Saya belum tahu"</b>. Tiada jawapan betul atau salah ditunjukkan semasa ujian, supaya anak tidak tertekan.</div>
+    <button class="next" data-act="begin" style="width:100%;margin:0">Mula ujian</button>
+    ${last?`<button class="ghost" data-act="last" style="display:block;margin:16px auto 0;font-size:16px;padding:10px 18px">Lihat keputusan lepas (${fmtDate(last.date)})</button>`:""}
+    <footer>Ujian ini mengikut fokus Tahap 1 Kurikulum Persekolahan 2027: penguasaan literasi dan numerasi, dengan intervensi awal.</footer>`;
+}
+
+function begin(){
+  const nm = (document.getElementById("nm").value||"").trim();
+  save("k27-child", nm);
+  const qs = [];
+  SKILLS.forEach((sk,si)=> sk.make().slice(0,PER).forEach(q=>{ q.skill = si; qs.push(q); }));
+  S = { name:nm, qs, i:0, res:SKILLS.map(()=>0), locked:false };
+  section(0);
+}
+
+function section(si){
+  const sk = SKILLS[si];
+  const cheer = si===0 ? "Jom mula! Buat yang terbaik." : pick(["Bagus! Teruskan.","Hebat! Sikit lagi.","Kamu rajin! Jom sambung."]);
+  app.innerHTML = `<div class="section">
+    <div class="ic">${sk.ic}</div>
+    <p style="margin:0">Bahagian ${si+1} daripada ${SKILLS.length} · ${sk.grp}</p>
+    <h2>${sk.name}</h2>
+    <p>${cheer}</p>
+    <button class="next" data-act="go">Mula</button></div>`;
+  speak(`${sk.name}. ${cheer}`);
+  app.querySelector(".next").focus();
+}
+
+function ask(){
+  const q = S.qs[S.i], sk = SKILLS[q.skill];
+  const long = q.opts.some(o=>String(o).length>7);
+  app.innerHTML = `
+    <div class="bar">
+      <button class="ghost" data-act="quit">Keluar</button>
+      <div class="progress" aria-label="Soalan ${S.i+1} daripada ${S.qs.length}"><i style="width:${S.i/S.qs.length*100}%"></i></div>
+      <div class="score">${sk.ic} ${K27.soundBtn()}</div>
+    </div>
+    <div class="picture">${q.html}<button class="speak-btn" data-act="say">🔈 Dengar</button></div>
+    <p class="ask">${q.ask}</p>
+    <div class="opts">${q.opts.map(o=>`<button class="opt ${long?"sm":""}" data-act="ans" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+    <button class="skip" data-act="ans" data-v="__skip">🤔 Saya belum tahu</button>`;
+  S.locked = false;
+  speak(q.say);
+}
+
+function answer(btn){
+  if(S.locked) return; S.locked = true;
+  const q = S.qs[S.i];
+  if(String(q.ans)===btn.dataset.v) S.res[q.skill]++;
+  btn.classList.add("pickd");
+  K27.tone([600]);
+  setTimeout(()=>{
+    S.i++;
+    if(S.i>=S.qs.length) return finish();
+    if(S.qs[S.i].skill!==q.skill) return section(S.qs[S.i].skill);
+    ask();
+  }, 350);
+}
+
+/* ===================== KEPUTUSAN ===================== */
+const LEVEL = s => s>=3 ? ["g","🟢 Menguasai"] : s===2 ? ["y","🟡 Hampir menguasai"] : ["r","🔴 Perlu bantuan"];
+function fmtDate(iso){ try{ return new Date(iso).toLocaleDateString("ms-MY",{day:"numeric",month:"short",year:"numeric"}); }catch(e){ return iso.slice(0,10); } }
+
+function finish(){
+  const skills = {}; SKILLS.forEach((sk,i)=> skills[sk.id] = S.res[i]);
+  const first = ids => ids.find(([id])=>skills[id]<3);
+  const k = first([["sukukata",1],["perkataan",2],["ayat",4]]);
+  const p = first([["nombor",1],["tambah",2],["tolak",4]]);
+  const rec = { kedai: k ? k[1] : 4, pasar: p ? p[1] : 5 };
+  const entry = { date:new Date().toISOString(), name:S.name, per:PER, skills, rec };
+  const hist = load("k27-diag-hist", []);
+  hist.push(entry); save("k27-diag-hist", hist.slice(-10));
+  save("k27-diag", entry);
+  K27.fanfare();
+  report(entry, hist.length>1 ? hist[hist.length-2] : null);
+}
+
+function report(e, prev){
+  const pct = ids => Math.round(ids.reduce((a,id)=>a+e.skills[id],0) / (ids.length*e.per) * 100);
+  const LIT = ["huruf","sukukata","perkataan","ayat"], NUM = ["nombor","tambah","tolak"];
+  const row = sk => {
+    const s = e.skills[sk.id], [c,label] = LEVEL(s), w = s/e.per*100;
+    const col = c==="g"?"var(--ok)":c==="y"?"var(--mid)":"var(--bad)";
+    let diff = "";
+    if(prev && prev.skills[sk.id]!==undefined){ const d = s - prev.skills[sk.id]; diff = d>0?` · ⬆️ naik ${d}`:d<0?` · ⬇️ turun ${-d}`:" · sama seperti ujian lepas"; }
+    return `<div class="skill"><span class="n">${sk.ic} ${sk.name}</span><span class="lv ${c}">${label}</span>
+      <span class="meter"><i style="width:${w}%;background:${col}"></i></span><small>${s} / ${e.per} betul${diff}</small></div>`;
+  };
+  const weak = SKILLS.filter(sk=>e.skills[sk.id]<3);
+  const ADV = {
+    huruf:`Kenal huruf belum kukuh. Main <a href="prasekolah.html">JoMain Prasekolah</a> (huruf besar dan kecil) 10 minit sehari.`,
+    sukukata:`Latih bunyi suku kata KV (ba, bi, bu...). Main <a href="kedai-suku-kata.html">Kedai Suku Kata, Tahap 1</a>.`,
+    perkataan:`Latih membaca perkataan dua suku kata. Main <a href="kedai-suku-kata.html">Kedai Suku Kata, Tahap 2 dan 3</a>.`,
+    ayat:`Baca buku cerita pendek bersama dan tanya soalan mudah. Main <a href="kedai-suku-kata.html">Kedai Suku Kata, Tahap 4 (Ayat)</a>.`,
+    nombor:`Kira barang di rumah hingga 20, kemudian 100. Main <a href="pasar-malam.html">Pasar Malam, Tahap 1</a>.`,
+    tambah:`Latih tambah dengan objek sebenar dahulu. Main <a href="pasar-malam.html">Pasar Malam, Tahap 2</a>.`,
+    tolak:`Latih tolak dengan cerita ("ada 8, makan 3"). Main <a href="pasar-malam.html">Pasar Malam, Tahap 4</a>.`
+  };
+  const who = e.name ? esc(e.name) : "Anak anda";
+  app.innerHTML = `<div class="report">
+    <div class="bar noprint"><button class="ghost" data-act="home">Kembali</button><span></span></div>
+    <span class="badge27">Laporan 3M · Kurikulum 2027</span>
+    <h2>${who}</h2>
+    <p class="sub">Tarikh ujian: ${fmtDate(e.date)}</p>
+    <div class="sum2"><div><b>${pct(LIT)}%</b><span>Literasi (membaca)</span></div><div><b>${pct(NUM)}%</b><span>Numerasi (mengira)</span></div></div>
+    <div class="grp-h">Literasi</div>${SKILLS.filter(s=>s.grp==="Literasi").map(row).join("")}
+    <div class="grp-h">Numerasi</div>${SKILLS.filter(s=>s.grp==="Numerasi").map(row).join("")}
+    <div class="recs"><h3>${weak.length?"💡 Cadangan untuk dua minggu ini":"🎉 Tahniah!"}</h3>
+      ${weak.length?`<ul>${weak.map(sk=>`<li>${ADV[sk.id]}</li>`).join("")}</ul>`:`<p style="margin:0">${who} sudah menguasai semua kemahiran asas 3M dalam ujian ini. Teruskan dengan <a href="kedai-suku-kata.html">Kedai Suku Kata, Tahap 4</a> dan <a href="pasar-malam.html">Pasar Malam, Tahap 5</a>.</p>`}
+      <p style="margin:10px 0 0;color:var(--ink-soft);font-size:15px">Ulang ujian ini selepas 2 hingga 4 minggu untuk melihat kemajuan. Kedai Suku Kata dan Pasar Malam akan menandakan tahap yang disyorkan secara automatik.</p></div>
+    <div class="row noprint"><button class="next" data-act="print" style="margin:0">🖨️ Cetak / simpan PDF</button>
+      <button class="ghost" data-act="begin-again" style="font-size:18px;padding:12px 22px">Ulang ujian</button></div>
+  </div>`;
+}
+
+/* ===================== INTERAKSI ===================== */
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const a = b.dataset.act;
+  if(a==="begin") return begin();
+  if(a==="go") return ask();
+  if(a==="ans") return answer(b);
+  if(a==="say") return speak(S.qs[S.i].say);
+  if(a==="sound"){ K27.toggleSound(); return ask(); }
+  if(a==="quit"){ if(confirm("Keluar? Jawapan ujian ini tidak akan disimpan.")) home(); return; }
+  if(a==="home") return home();
+  if(a==="last"){ const h = load("k27-diag-hist", []); return report(K27.diag(), h.length>1?h[h.length-2]:null); }
+  if(a==="print") return window.print();
+  if(a==="begin-again"){ home(); return; }
+});
+
+home(); // Percuma: tiada kod akses
+</script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JoMain Adab Si Comel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/k27.css">
+<style>
+.pickme{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px;margin-bottom:20px}
+.pickme h2{font-size:19px;margin:0 0 10px}
+.avatars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.av{background:var(--slot);border:3px solid transparent;border-radius:16px;padding:8px 2px;font-size:40px;line-height:1.1}
+.av small{display:block;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.av.on{border-color:var(--ink);background:var(--tile)}
+.av.on small{color:var(--tile-ink)}
+/* Peta perjalanan */
+.map{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:10px 12px;margin-bottom:14px;position:relative}
+.map::before{content:"";position:absolute;left:28px;right:28px;top:50%;border-top:3px dashed var(--ink-soft);z-index:0}
+.stop{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--slot);border:3px solid var(--ink-soft)}
+.stop.done{background:var(--ok-bg);border-color:var(--ok)}
+.stop.now{background:var(--tile);border-color:var(--ink);transform:scale(1.15)}
+.stop .me{position:absolute;top:-30px;font-size:26px;animation:pop .3s}
+.stopname{text-align:center;font-weight:700;font-size:18px;margin:4px 0 12px;color:var(--ink-soft)}
+.scene{display:flex;gap:12px;align-items:flex-start;text-align:left}
+.scene .who{font-size:56px;line-height:1;flex:none}
+.scene .story{flex:1;font-size:20px;font-weight:600;line-height:1.45}
+.scene .props{font-size:34px;letter-spacing:4px;display:block;margin-top:6px}
+.opts.one .opt{font-size:19px;font-family:"Fredoka",sans-serif;font-weight:600;text-align:left;padding:12px 16px;line-height:1.35}
+.why{background:var(--ok-bg);color:var(--ok);border-radius:14px;padding:10px 14px;font-weight:600;font-size:17px;margin-top:12px;line-height:1.45}
+.why.no{background:var(--bad-bg);color:var(--bad)}
+.value-tag{display:inline-block;background:var(--tile);color:var(--tile-ink);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700;margin-left:6px}
+/* Perayaan */
+.fests{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.fest{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:14px 8px;box-shadow:0 5px 0 var(--ink);text-align:center}
+.fest .ic{font-size:44px;display:block}
+.fest b{display:block;font-size:17px;margin:4px 0}
+.fest .best{font-size:15px;letter-spacing:1px}
+.fest .best .off{filter:grayscale(1);opacity:.25}
+.badges{font-size:30px;letter-spacing:6px;margin:6px 0 2px}
+.badges .off{filter:grayscale(1);opacity:.2}
+/* Kad Adab */
+.card-adab{background:var(--card);border:4px solid var(--ink);border-radius:22px;padding:18px;text-align:center;max-width:440px;margin:0 auto 18px;box-shadow:0 8px 0 var(--ink)}
+.card-adab .big{font-size:60px}
+.card-adab h2{margin:6px 0 2px;font-size:24px}
+.card-adab .vals{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px}
+.card-adab .vals span{background:var(--ok-bg);color:var(--ok);border-radius:999px;padding:4px 12px;font-weight:600}
+.sec-h{font-size:18px;margin:22px 0 10px;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<a class="ck-back" href="../kedai.html">Kembali ke kedai</a>
+<main id="app"></main>
+<script>window.JM_SCOPE="tahun1";window.JM_STORE="asc-key";</script>
+<script src="../assets/ref.js"></script>
+<script src="../assets/pass.js"></script>
+<script src="../assets/demo.js"></script>
+<script src="../assets/k27.js"></script>
+<script>
+const { shuffle, pick, esc, speak, load, save } = K27;
+const app = document.getElementById("app");
+const TITLE = `<span class="t">A</span><span class="t">dab</span><span class="word">Si Comel</span>`;
+const AVATARS = [["Aisyah","🧕🏻"],["Mei Ling","👧🏻"],["Arjun","👦🏾"],["Gadoh","👦🏽"]];
+
+/* ===== Sehari bersama Si Comel: [situasi, gambar, pilihan baik, [kurang baik x2], sebab, nasihat, nilai] ===== */
+const STOPS = [
+  { ic:"🏠", name:"Pagi di rumah", items:[
+    ["Ibu sudah menyediakan sarapan.","🍳🥛","Ucap terima kasih kepada ibu",["Makan tanpa berkata apa-apa","Merungut kerana tak suka lauk"],"Berterima kasih menghargai penat lelah ibu.","Ibu penat menyediakan makanan. Cuba hargai usahanya.","Berterima kasih"],
+    ["Kamu baru bangun. Katil bersepah.","🛏️","Kemas katil sendiri",["Tinggalkan untuk ibu kemas","Baring semula"],"Mengemas sendiri tanda kita bertanggungjawab.","Bilik kita ialah tanggungjawab kita sendiri.","Bertanggungjawab"],
+    ["Kamu mahu bertolak ke sekolah.","🎒🚪","Salam dan ucap selamat tinggal kepada ibu bapa",["Terus keluar tanpa bercakap","Hempas pintu"],"Bersalam sebelum keluar tanda hormat kepada ibu bapa.","Ibu bapa akan risau. Beritahu mereka sebelum keluar.","Hormat"],
+    ["Kamu tersilap memecahkan cawan.","☕💥","Mengaku dan minta maaf",["Salahkan adik","Sorok kaca di bawah meja"],"Orang yang jujur berani mengaku kesilapan.","Kaca yang disorok boleh melukakan orang lain. Jujur lebih baik.","Jujur"]
+  ]},
+  { ic:"🚌", name:"Perjalanan ke sekolah", items:[
+    ["Di dalam bas, seorang nenek berdiri kerana tiada tempat duduk.","👵🚌","Beri tempat duduk kepada nenek",["Pura-pura tidur","Letak beg di kerusi kosong"],"Menghormati orang tua ialah amalan mulia.","Nenek mungkin penat. Cuba fikir bagaimana jika itu nenek kamu.","Hormat"],
+    ["Bas berhenti di depan sekolah.","🚏","Ucap \"Terima kasih, pak cik\" kepada pemandu",["Turun tanpa berkata apa-apa","Tolak kawan supaya turun dahulu"],"Pemandu bas menghantar kita dengan selamat. Hargailah.","Mengucap terima kasih hanya ambil sesaat, tetapi buat orang gembira.","Berterima kasih"],
+    ["Kawan tertinggal botol air di tempat duduk bas.","🧴","Ambil dan pulangkan kepada kawan",["Simpan untuk diri sendiri","Biarkan sahaja"],"Memulangkan barang orang ialah sikap amanah.","Barang itu milik kawan. Dia mungkin mencarinya.","Amanah"]
+  ]},
+  { ic:"🏫", name:"Di dalam kelas", items:[
+    ["Cikgu masuk ke dalam kelas.","👩‍🏫","Berdiri dan ucap \"Selamat pagi, cikgu\"",["Terus bermain","Bercakap kuat-kuat dengan kawan"],"Memberi ucapan tanda hormat kepada guru.","Guru ialah orang yang mengajar kita. Hormatilah guru.","Hormat"],
+    ["Kamu mahu bertanya soalan kepada cikgu.","🙋","Angkat tangan dan tunggu giliran",["Jerit soalan dari tempat duduk","Tarik baju cikgu"],"Menunggu giliran menunjukkan kita bersopan.","Kawan lain juga mahu bertanya. Tunggu giliran, ya.","Sopan"],
+    ["Kawan di sebelah tidak ada pemadam.","✏️","Pinjamkan pemadam kamu",["Kata \"Padan muka!\"","Sorok pemadam sendiri"],"Berkongsi membantu kawan dan mengeratkan persahabatan.","Bayangkan jika kamu pula yang tiada pemadam.","Berkongsi"],
+    ["Kamu mahu meminjam pensel warna kawan.","🖍️","Tanya dahulu: \"Boleh saya pinjam?\"",["Ambil terus tanpa izin","Rampas daripada tangannya"],"Meminta izin dahulu ialah adab yang baik.","Barang kawan perlu dipinjam dengan izin.","Sopan"]
+  ]},
+  { ic:"🍛", name:"Waktu rehat di kantin", items:[
+    ["Ramai murid sedang beratur di kantin.","🧍🧍🧍","Beratur dan tunggu giliran",["Potong barisan","Tolak murid di depan"],"Beratur ialah cara yang adil untuk semua.","Semua orang lapar. Tunggu giliran itu adil.","Berdisiplin"],
+    ["Kamu sudah habis makan.","🗑️","Buang sampah ke dalam tong",["Tinggalkan sampah di atas meja","Buang di bawah kerusi"],"Menjaga kebersihan tanggungjawab semua orang.","Sampah yang ditinggalkan mengotorkan kantin dan menarik lalat.","Menjaga kebersihan"],
+    ["Sudah tiba masa untuk makan.","🧼🍽️","Basuh tangan dahulu sebelum makan",["Makan dengan tangan kotor","Makan sambil berlari"],"Tangan yang bersih menghalang kuman masuk ke badan.","Kuman di tangan boleh membuatkan kita sakit perut.","Menjaga kebersihan"],
+    ["Seorang murid baharu duduk seorang diri.","🧒","Ajak dia makan bersama",["Ketawakan dia","Halau dia dari meja"],"Menyambut kawan baharu membuatkan dia rasa diterima.","Murid baharu mungkin rasa takut. Jadilah kawan yang baik.","Prihatin"]
+  ]},
+  { ic:"🌳", name:"Petang dan malam", items:[
+    ["Di taman, seorang kawan menunggu giliran bermain buaian.","🛝","Bergilir-gilir bermain buaian",["Main lama-lama, tidak beri kawan","Tolak kawan dari buaian"],"Bertolak ansur membuatkan semua orang seronok.","Taman itu untuk semua. Berikan kawan peluang juga.","Bertolak ansur"],
+    ["Kamu melawat rumah ibadat. Orang sedang berdoa.","🕌⛪🛕","Bercakap perlahan dan berjalan dengan sopan",["Berlari dan menjerit","Bermain bola di dalam"],"Menghormati rumah ibadat semua agama tanda kita hidup harmoni.","Orang sedang beribadat. Hormati mereka dengan bersopan.","Hormat"],
+    ["Jiran yang tua membawa barang yang berat.","👴🏽🛍️","Tawarkan bantuan kepada jiran",["Buat tidak nampak","Ketawakan jiran itu"],"Membantu jiran mengeratkan hubungan kejiranan.","Jiran memerlukan bantuan. Cuba tolong dia.","Prihatin"],
+    ["Ayah sedang bercakap dengan tetamu.","👨‍👨‍👦","Tunggu ayah habis bercakap, kemudian bertanya dengan sopan",["Menyampuk sambil menarik tangan ayah","Menjerit memanggil ayah"],"Tidak menyampuk tanda kita menghormati orang yang bercakap.","Tunggu sebentar. Ayah akan dengar bila tetamu habis bercakap.","Sopan"],
+    ["Sebelum tidur, mainan bersepah di lantai.","🧸🧩","Simpan mainan di tempatnya",["Biarkan sahaja","Sorok di bawah katil"],"Bilik yang kemas selamat dan selesa.","Mainan di lantai boleh membuatkan orang tersadung.","Bertanggungjawab"]
+  ]}
+].map(s=>({ ...s, items:s.items.map(i=>({ sit:i[0], props:i[1], good:i[2], bads:i[3], why:i[4], tip:i[5], val:i[6] })) }));
+const PER_STOP = 2;
+
+/* ===== Kunjungan perayaan ===== */
+const FESTS = [
+  { id:"raya", ic:"🌙", name:"Hari Raya Aidilfitri", host:["Mak Cik Siti","🧕"], qs:[
+    ["Kamu sampai di rumah terbuka Mak Cik Siti. Apa ucapan kamu?","Selamat Hari Raya, mak cik!",["Gong Xi Fa Cai!","Selamat Hari Krismas!"],"Ucapan yang tepat tanda kita menghormati perayaan orang lain."],
+    ["Apa adab beraya dengan orang yang lebih tua?","Bersalaman dan memohon maaf",["Terus pergi ke meja makan","Main telefon di sudut rumah"],"Hari Raya ialah masa untuk bermaaf-maafan."],
+    ["Mana juadah yang biasa ada semasa Hari Raya?","Ketupat dan rendang",["Kuih bulan","Kek Krismas"],"Ketupat dan rendang ialah juadah tradisional Hari Raya."]]},
+  { id:"cny", ic:"🧧", name:"Tahun Baru Cina", host:["Ah Meng","👨🏻"], qs:[
+    ["Kamu melawat rumah Ah Meng. Apa ucapan kamu?","Gong Xi Fa Cai!",["Selamat Hari Deepavali!","Selamat Hari Gawai!"],"Gong Xi Fa Cai bermaksud semoga murah rezeki."],
+    ["Atuk Ah Meng memberi kamu angpau. Apa kamu buat?","Terima dengan dua tangan dan ucap terima kasih",["Rampas dengan satu tangan","Buka angpau di depan atuk dan kira duitnya"],"Menerima dengan dua tangan dan berterima kasih ialah tanda hormat."],
+    ["Warna apa yang banyak digunakan semasa Tahun Baru Cina?","Merah",["Hitam","Kelabu"],"Warna merah melambangkan tuah dan kegembiraan."]]},
+  { id:"deepavali", ic:"🪔", name:"Deepavali", host:["Uncle Raju","👨🏾"], qs:[
+    ["Kamu melawat rumah Uncle Raju. Apa ucapan kamu?","Selamat Hari Deepavali, uncle!",["Selamat Hari Raya!","Gong Xi Fa Cai!"],"Ucapan yang tepat membuatkan tuan rumah gembira."],
+    ["Ada kolam (hiasan beras berwarna) di depan pintu. Apa kamu buat?","Berjalan di tepi, jangan pijak kolam",["Pijak kolam itu","Ambil beras kolam untuk bermain"],"Kolam dihias dengan penuh usaha. Kita mesti menghormatinya."],
+    ["Deepavali juga dikenali sebagai Pesta apa?","Pesta Cahaya",["Pesta Tanglung","Pesta Air"],"Pelita dinyalakan untuk meraikan Deepavali, Pesta Cahaya."]]},
+  { id:"gawai", ic:"🌾", name:"Hari Gawai", host:["Keluarga Gadoh","👴🏽"], qs:[
+    ["Kamu dijemput ke rumah panjang keluarga Gadoh. Apa ucapan kamu?","Selamat Hari Gawai!",["Selamat Hari Krismas!","Selamat Hari Deepavali!"],"Hari Gawai disambut oleh masyarakat Dayak di Sarawak."],
+    ["Sebaik sampai di rumah panjang, apa kamu buat?","Bersalam dan hormati tuai rumah (ketua rumah panjang)",["Berlari masuk tanpa izin","Membuat bising di ruai"],"Tuai rumah ialah ketua rumah panjang. Kita hormati beliau."],
+    ["Hari Gawai meraikan apa?","Hasil tuaian padi",["Tahun baharu","Hari jadi raja"],"Gawai ialah tanda syukur atas hasil tuaian padi."]]},
+  { id:"krismas", ic:"🎄", name:"Hari Krismas", host:["Kak Tiara","👩🏽"], qs:[
+    ["Kamu melawat rumah Kak Tiara. Apa ucapan kamu?","Selamat Hari Krismas, kak!",["Selamat Hari Raya!","Selamat Hari Gawai!"],"Ucapan yang tepat tanda kita menghormati perayaan kawan."],
+    ["Keluarga Kak Tiara berdoa sebelum makan. Apa kamu buat?","Tunggu dengan senyap dan hormat",["Terus makan dahulu","Bercakap kuat-kuat"],"Menghormati cara orang lain berdoa ialah amalan perpaduan."],
+    ["Apa hiasan yang biasa ada semasa Krismas?","Pokok Krismas",["Kolam beras berwarna","Ketupat daun palas"],"Pokok Krismas dihias dengan lampu dan bintang."]]}
+].map(f=>({ ...f, qs:f.qs.map(q=>({ sit:q[0], good:q[1], bads:q[2], why:q[3] })) }));
+const OPEN_HOUSE = [
+  { sit:"Sebelum masuk ke rumah tuan rumah.", good:"Tanggalkan kasut dan susun dengan kemas", bads:["Masuk dengan kasut","Campak kasut merata-rata"], why:"Menanggalkan kasut menjaga kebersihan rumah tuan rumah." },
+  { sit:"Tuan rumah menghidangkan makanan.", good:"Ambil secukupnya dan ucap terima kasih", bads:["Ambil banyak-banyak sampai tak habis","Kata makanan itu tidak sedap"], why:"Ambil secukupnya supaya tiada makanan dibazirkan." },
+  { sit:"Sudah tiba masa untuk pulang.", good:"Ucap terima kasih dan minta diri dengan sopan", bads:["Terus balik tanpa berkata apa-apa","Bawa balik makanan tanpa izin"], why:"Berterima kasih kepada tuan rumah ialah adab tetamu yang baik." }
+];
+
+let S = {};
+const me = () => AVATARS[load("k27-asc-me", 0)] || AVATARS[0];
+
+/* ===================== SKRIN UTAMA ===================== */
+function home(){
+  const best = load("k27-asc-best", {}), fb = load("k27-asc-fest", {});
+  const [mn, mf] = me(), sel = load("k27-asc-me", 0);
+  app.innerHTML = `
+    <span class="badge27">Kurikulum 2027 · Adab dan Perpaduan</span>
+    <h1 class="title" aria-label="Adab Si Comel">${TITLE}</h1>
+    <p class="lede">Temani Si Comel sepanjang hari dan ke rumah kawan-kawan yang menyambut perayaan. Pilih tindakan yang beradab!</p>
+    <div class="pickme"><h2>Pilih Si Comel kamu</h2>
+      <div class="avatars">${AVATARS.map(([n,f],k)=>`<button class="av ${k===sel?"on":""}" data-act="me" data-k="${k}">${f}<small>${n}</small></button>`).join("")}</div></div>
+    <div class="modes">
+      <button class="mode" data-act="day"><span class="ic">☀️</span><span class="tx"><b>Sehari Bersama ${esc(mn)}</b><span class="d">Rumah, bas, kelas, kantin, taman: 10 situasi</span></span>${K27.starsHTML(best.day||0,"best")}</button>
+    </div>
+    <h3 class="sec-h">🎉 Kunjungan Perayaan</h3>
+    <div class="badges" aria-label="Lencana perayaan">${FESTS.map(f=>`<span class="${fb[f.id]?"":"off"}" title="${esc(f.name)}">${f.ic}</span>`).join("")}</div>
+    <p style="color:var(--ink-soft);margin:0 0 12px;font-size:15px">Kumpul lencana semua perayaan.</p>
+    <div class="fests">${FESTS.map(f=>`<button class="fest" data-act="fest" data-id="${f.id}"><span class="ic">${f.ic}</span><b>${esc(f.name)}</b>${K27.starsHTML(fb[f.id]||0,"best")}</button>`).join("")}</div>
+    <footer>Mengikut teras Kurikulum 2027: adab, pembentukan karakter dan perpaduan dalam kepelbagaian.</footer>`;
+}
+
+/* ===================== MOD: SEHARI BERSAMA ===================== */
+function startDay(){
+  const rounds = [];
+  STOPS.forEach((st,si)=> shuffle(st.items).slice(0,PER_STOP).forEach(it=>rounds.push({ ...it, stop:si })));
+  S = { m:"day", rounds, i:0, score:0, marks:[], vals:[] };
+  round();
+}
+function startFest(id){
+  const f = FESTS.find(x=>x.id===id);
+  const [g, a, k] = f.qs;
+  const rounds = [g, a, pick(OPEN_HOUSE), k].map(q=>({ ...q, fest:f }));
+  S = { m:"fest", f, rounds, i:0, score:0, marks:[], vals:[] };
+  round();
+}
+function round(){
+  const r = S.rounds[S.i];
+  S.solved = false; S.wrong = []; S.first = true; S.msg = "";
+  S.opts = shuffle([r.good, ...r.bads]);
+  draw();
+  speak(r.sit.trim().endsWith("?") ? r.sit : r.sit + " Apa patut kamu buat?");
+}
+function bar(){
+  const dots = S.rounds.map((_,k)=>`<span class="dot ${k<S.i?(S.marks[k]?"done":"miss"):k===S.i?"now":""}"></span>`).join("");
+  return `<div class="bar"><button class="ghost" data-act="home">Keluar</button>
+    <div class="dots" aria-label="Situasi ${S.i+1} daripada ${S.rounds.length}">${dots}</div>
+    <div class="score">❤️ ${S.score} ${K27.soundBtn()}</div></div>`;
+}
+function mapHTML(){
+  const cur = S.rounds[S.i].stop, [, mf] = me();
+  return `<div class="map" aria-label="Peta perjalanan">${STOPS.map((st,k)=>`<span class="stop ${k<cur?"done":k===cur?"now":""}">${k===cur?`<span class="me">${mf}</span>`:""}${st.ic}</span>`).join("")}</div>
+    <p class="stopname">${STOPS[cur].ic} ${esc(STOPS[cur].name)}</p>`;
+}
+function draw(fb=""){
+  const r = S.rounds[S.i], last = S.i===S.rounds.length-1, [mn, mf] = me();
+  const head = S.m==="day" ? mapHTML()
+    : `<p class="stopname" style="margin-top:0">${r.fest.ic} ${esc(r.fest.name)} di rumah ${esc(r.fest.host[0])}</p>`;
+  const face = S.m==="day" ? mf : r.fest.host[1];
+  const props = S.m==="day" ? r.props : r.fest.ic;
+  const ask = r.sit.trim().endsWith("?") ? "Pilih satu jawapan." : "Apa patut kamu buat?";
+  app.innerHTML = bar() + head + `
+    <div class="picture"><div class="scene"><span class="who">${face}</span><span class="story">${esc(r.sit)}<span class="props">${props}</span></span></div>
+      <button class="speak-btn" data-act="say">🔈 Dengar</button></div>
+    <p class="ask">${ask}</p>
+    <div class="opts one">${S.opts.map(o=>{
+      const cls = S.solved && o===r.good ? "ok" : S.wrong.includes(o) ? "no" : "";
+      return `<button class="opt ${cls}" data-act="pick" data-v="${esc(o)}" ${S.solved||S.wrong.includes(o)?"disabled":""}>${esc(o)}</button>`; }).join("")}</div>
+    ${S.msg?`<div class="why ${S.solved?"":"no"}">${esc(S.msg)}${S.solved&&r.val?`<span class="value-tag">${esc(r.val)}</span>`:""}</div>`:""}
+    <div class="feedback ${S.solved?"ok":fb?"no":""}" aria-live="polite">${fb}</div>
+    ${S.solved?`<button class="next" data-act="next">${last?"Lihat Kad Adab":"Seterusnya"}</button>`:""}`;
+  if(S.solved) app.querySelector("[data-act=next]").focus();
+}
+function choose(v){
+  const r = S.rounds[S.i];
+  if(v===r.good){
+    S.solved = true; S.marks[S.i] = S.first;
+    if(S.first){ S.score++; if(r.val && !S.vals.includes(r.val)) S.vals.push(r.val); }
+    S.msg = r.why; K27.good(); speak((S.first?"Bagus! ":"Ya, betul. ") + r.why);
+    return draw(S.first ? pick(["Bagus! Itu tindakan yang beradab. ❤️","Hebat! Si Comel memang sopan. 🌟","Betul! Teruskan amalan baik ini. 👍"]) : "Ya, itu yang betul. 👍");
+  }
+  S.first = false; S.wrong.push(v);
+  S.msg = r.tip || (S.m==="fest" && S.i===3 ? `Cuba ingat semula tentang ${S.f.name}.` : "Hmm, cuba fikir: adakah tuan rumah akan rasa gembira?");
+  K27.bad(); speak(S.msg + " Cuba lagi.");
+  draw("Fikir semula, kemudian cuba lagi.");
+}
+
+/* ===================== KAD ADAB ===================== */
+function result(){
+  const n = S.rounds.length, stars = K27.starsFor(S.score, n), [mn, mf] = me();
+  let title, extra = "";
+  if(S.m==="day"){
+    const best = load("k27-asc-best", {}); if(stars > (best.day||0)){ best.day = stars; save("k27-asc-best", best); }
+    title = `Kad Adab ${esc(mn)}`;
+  } else {
+    const fb = load("k27-asc-fest", {}); const was = fb[S.f.id]||0;
+    if(stars > was){ fb[S.f.id] = stars; save("k27-asc-fest", fb); }
+    const got = Object.keys(load("k27-asc-fest", {})).length;
+    title = `Lencana ${esc(S.f.name)} ${S.f.ic}`;
+    extra = `<p style="margin:10px 0 0;color:var(--ink-soft)">${was?"":"Lencana baharu! "}Lencana dikumpul: ${got} / ${FESTS.length}</p>`;
+  }
+  const vals = S.vals.length ? `<p style="margin:6px 0 0;color:var(--ink-soft)">Nilai yang kamu tunjukkan hari ini:</p><div class="vals">${S.vals.map(v=>`<span>${esc(v)}</span>`).join("")}</div>` : "";
+  const msg = stars===3 ? "Cemerlang! Kamu memang beradab." : stars===2 ? "Bagus! Sedikit lagi untuk tiga bintang." : "Setiap hari kita boleh belajar menjadi lebih baik. Cuba lagi!";
+  app.innerHTML = `<div class="result">
+    <div class="card-adab"><div class="big">${S.m==="day"?mf:S.f.ic}</div><h2>${title}</h2>
+      ${K27.starsHTML(stars)}<p style="margin:4px 0 0">❤️ ${S.score} / ${n} pilihan beradab</p>${vals}${extra}</div>
+    <p>${msg}</p>
+    <div class="row"><button class="next" data-act="again" style="margin:0">Main lagi</button>
+    <button class="ghost" data-act="home" style="font-size:18px;padding:12px 22px">Menu utama</button></div></div>`;
+  stars===3 ? K27.fanfare() : K27.good();
+}
+
+/* ===================== INTERAKSI ===================== */
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const a = b.dataset.act;
+  if(a==="home") return home();
+  if(a==="me"){ save("k27-asc-me", +b.dataset.k); K27.tone([600]); speak(`Hai, saya ${AVATARS[+b.dataset.k][0]}!`); return home(); }
+  if(a==="day") return startDay();
+  if(a==="fest") return startFest(b.dataset.id);
+  if(a==="again") return S.m==="day" ? startDay() : startFest(S.f.id);
+  if(a==="sound"){ K27.toggleSound(); return draw(); }
+  if(a==="say"){ const r = S.rounds[S.i]; return speak(r.sit + " " + S.opts.join(". ")); }
+  if(a==="pick") return choose(b.dataset.v);
+  if(a==="next"){ S.i++; return S.i>=S.rounds.length ? result() : round(); }
+});
+
+K27.boot({ title:"Adab Si Comel", titleHTML:TITLE, salt:"asc-v1", store:"asc-key", placeholder:"ASC-XXXX-XXXX",
+  wa:"Salam, saya nak beli JoMain Adab Si Comel.", hashes:["c7f49f88f539e974819ca1b0c6a61ba03fce54ddc5e008d6cf34b89b1d8aea2a", "d660b27fe814afb4b8779e500a08b8b13c05f0c9e2f6c77be60fd2ba0b72cdc1", "846a3df00835c810d0129ac336a0861ac25af84240706063c108e7ea12c5a5a5", "152acefe3c3f9a0f62d86b098149615cad54174c867d40fe4ba6f5d0ae5888e6", "48708630a535febda1cc290ea1ce9892e70ff017df866f1fae1b841f33546191", "e9c255dd4c80fed6c43d53b22441f6eeac6aef3581b4631fd47b74c014ecf624", "d59772592c0aa355b0f27a4ece5564aa7093c3cca4314688e12f73881ca261cf", "0211450d2327059b740b5e21e11c9a57d9fea3675570393e1ae65b01a57bac47", "df38f5af514d0fc4ca7bd1794abb65200c6f4991f33a7ecfde3c498ba2ce105f", "3d00f8e3387d7268440385d8c7fc96e054bf38c1aa74acec72110236d8602500", "905197420517145981bad3d247900fe8866b84c3042b4b3823aed748bcfb3a4f", "6bef42bf123529a5982affec836ac04c720b81c0ca6ab039da33b08c41b66061", "26bdee594e93f503c716ae492ccaeabf15306e545c35395afc375c9306894624", "6cbc6dd0fdd25187cb2c76b8a8ca69070112fec01e4ddc2b0492e0985f38ba51", "11983f332117f0c54b352610f85e7deb1c410e0ab37db18f13ef5c5cfb5d738c", "b552d67397d62bed198c480dc17d4dcae2a2e55c698789ac4acedc812a41700f", "77d485b09b36b29356baf74eb65eda81bc90ad7ee5318c8747a4aabf7c9815eb", "cb513a48c0f809dba361af5102ced8429d7806ba37f3dd2e5a7fcb3f2670b8cf", "ec8dd169eec1649dd4efcb37cf37399153e8f2f785c38929e183979fe4ab753f", "aff083c458ea000abb34135fa688f0dd2bac0539c11a2a6afba69f454d44f0b2", "ed6a1af54caebdfd25ad8c74cc4aefb9fff105f457c0189ed08a2713c403e375", "0fb7064a73ee79ac18025804831b47cbf0e63869c805f844574247b099fb5a5b", "3b05313019eef398d0267d11612ab3d9335a26ff81b186b73501011e3950e628", "60bea34890f9bff2ed6a690dff4687be68646184e890dee6282ca1ce44583fab", "4bd6c6a57d910a60c763aa8cdb45ed4010ea52af6d2237217565399459e56164", "35794311fdb10c7de07371cad2ecb014dc4091452f3e6d45772e3258ca804ee4", "591d5fe6002692256770f84b8825bf2ed7a7198cfcf7748cbf16448af5742598", "4374098a19defe63291c7a0e7d8bd0e8ea0ce884223b6eeae602fde78888f047", "4add00d79d4c8cdcb8e8e1f18ad83885880cb1fcfe23d25eeae4544a38b7107c", "8b9eff4aff3fc0f5c068d3b77377de21e79f72ec2886a059aa5dbc60a480fc7d", "b0972dd2c6bc15c50f029001c1f47d078814a82f9d1c9e9ac4499d0f6b9351b6", "8c7249a06cffd99042b07c8dbd0328f15202c31a57141355e0ca04597b780157", "5c1c26cf93f28d44164421819a24c7f66f4a31fb70ecf252c87b49390d48965e", "a043e8b1aab10cfed770f3ea5bfdcf102cb3b540267272c3d809fbb8001079ab", "eff708bc8ebb6dcc604f75f8c755999aee766061dfeba3ddd509f40862284422", "fe47036e121342802f37d9df62409dbc6e93e655edd8f4804bf43c91736c203b", "68c02068b340685d476fe8e1285e9ffb0e0f8bc6e18dc4d49dba3fdf68cd9798", "9af1a50d5420b0b65d80e55e854568a88a5e6704d11188a463aa22ac5d3c4728", "dba2ebcafc8066b147b940aa2f73b901901ccea7de6e506ff21e05489d832685", "73a644c41cf20d220709ea6f7abcc83686cb356a3d54d3d733e0a87b17d23cc3", "7a77e177fa8ca2501ce6ab6022a631690739d621881e59f9ca7180ba30aeb253", "3be6b618603b5a8c56191c66da9e390794f0d5b54ebbec1d95d1a39bd08f5dd9", "a12ff5c36faee1578e08d385fb56de3e6034853da757c92d592073421de4dba5", "80237e8cf313ed233ac820f3533587320a5f209c230c0c2df211c038692b7fce", "865bed4550deb4e2f8cc6aea79c651755e6fd93e08ac6e10110466631a46a506", "6c2705aba53b64af188295edeab638619dd52ccca7d8334caef2298bab3a6616", "449fdb7f0b94cdaf87867bfd09fc63a4feb771f90ba7d2d39475ed9aadf5a369", "e7bca8fc28ad4d8f3e7f71826c9fa488886ff7fef7200b1df8b481ebc7313ef0", "1e0c5eceaecbbf8739372c016b1a9ca468cd3475a5e6c280453d3e289a5e0c58", "b2be133d725b6538b0abcd068dfd8a86c96a2b90fc4c042a42afe6c7b592f94e"] }, home);
+</script>
+</body>
+</html>
