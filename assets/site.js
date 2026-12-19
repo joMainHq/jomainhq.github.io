@@ -12,6 +12,8 @@ const wa = msg => `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(msg)}`;
 const waBtn = (msg, label, cls="") => `<a class="btn wa ${cls}" href="${wa(msg)}" target="_blank" rel="noopener">${WAICON}<span>${esc(label)}</span></a>`;
 const levelName = id => (D.levels.find(l => l.id === id) || {}).name || id;
 const prod = id => D.products.find(p => p.id === id);
+const isFree = p => !!(p.freeUntil && Date.now() < Date.parse(p.freeUntil));
+const priceHtml = p => isFree(p) ? `<span class="price free">${esc(p.freeLabel || "PERCUMA")}</span>` : (p.price != null ? `<span class="price">RM${p.price}</span>` : `<span class="price ask">Tanya harga</span>`);
 const link = p => `${BASE}produk.html?id=${encodeURIComponent(p.id)}`;
 const tags = p => `<div class="tags">${p.isNew ? '<span class="tag new">Baharu</span>' : ""}<span class="tag s-${slug(p.subject)}">${esc(p.subject)}</span><span class="tag">${esc(levelName(p.level))}</span></div>`;
 
@@ -31,7 +33,7 @@ if (ftr) ftr.innerHTML = `<div class="site-foot"><div class="row">
 function card(p){
   return `<article class="pcard"><a class="shot" href="${link(p)}" tabindex="-1" aria-hidden="true"><img src="${BASE}${p.img[0]}" alt="" loading="lazy"></a>
     <div class="body">${tags(p)}<h3><a href="${link(p)}">${esc(p.name)}</a></h3><p>${esc(p.short)}</p>
-    <div class="foot"><span class="price">RM${p.price}</span><a class="btn ghost small" href="${link(p)}">Lihat produk</a></div></div></article>`;
+    <div class="foot">${priceHtml(p)}<a class="btn ghost small" href="${link(p)}">Lihat produk</a></div></div></article>`;
 }
 
 /* Produk dikumpulkan ikut tahap/silibus (susunan dalam D.levels) */
@@ -58,20 +60,37 @@ R.home = () => {
 
 R.kedai = () => {
   const q = new URLSearchParams(location.search);
-  let lv = q.get("tahap") || "all", sj = q.get("subjek") || "all";
-  const subjects = [...new Set(D.products.map(p => p.subject))];
+  const G = D.groups || [];
+  let gp = q.get("kumpulan") || "", sj = q.get("subjek") || "all";
+  if (!G.find(g => g.id === gp)) { const lv = q.get("tahap"); const hit = lv && G.find(g => g.sections.some(x => x.levels.includes(lv))); gp = hit ? hit.id : (G[0] ? G[0].id : ""); }
   const lvBox = $("#f-level"), sjBox = $("#f-subject"), out = $("#shop");
   const chips = (box, items, cur, key) => box.innerHTML = items.map(([v,t]) => `<button class="chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="${v===cur}">${esc(t)}</button>`).join("");
+  const levelBlock = (id, items) => {
+    const l = D.levels.find(x => x.id === id) || {id, name:id};
+    if (!items.length) return `<div class="pgroup soon"><h4 class="lv-h">${esc(l.name)}</h4>${l.note ? `<p class="sub">${esc(l.note)}</p>` : ""}<p class="soon-t">Akan datang. <a href="${wa(`Salam, saya berminat dengan permainan JoMain untuk ${l.name}. Boleh maklumkan bila siap?`)}" target="_blank" rel="noopener">Maklumkan saya bila siap</a></p></div>`;
+    return `<div class="pgroup"><h4 class="lv-h">${esc(l.name)}</h4>${l.note ? `<p class="sub">${esc(l.note)}</p>` : ""}<div class="grid">${items.map(card).join("")}</div></div>`;
+  };
   function draw(){
-    chips(lvBox, [["all","Semua tahap"], ...D.levels.map(l => [l.id,l.name])], lv, "lv");
-    chips(sjBox, [["all","Semua subjek"], ...subjects.map(s => [s,s])], sj, "sj");
-    const list = D.products.filter(p => (lv==="all"||p.level===lv) && (sj==="all"||p.subject===sj));
-    out.innerHTML = list.length ? grouped(list) :`<div class="empty">Belum ada produk untuk pilihan ini. Produk baharu akan ditambah dari semasa ke semasa.</div>`;
-    const u = new URL(location.href); lv==="all"?u.searchParams.delete("tahap"):u.searchParams.set("tahap",lv); sj==="all"?u.searchParams.delete("subjek"):u.searchParams.set("subjek",sj);
+    const g = G.find(x => x.id === gp);
+    const lvIds = g ? g.sections.flatMap(x => x.levels) : [];
+    const inGroup = D.products.filter(p => lvIds.includes(p.level));
+    const subjects = [...new Set(inGroup.map(p => p.subject))];
+    if (sj !== "all" && !subjects.includes(sj)) sj = "all";
+    chips(lvBox, G.map(x => [x.id, x.name]), gp, "gp");
+    chips(sjBox, subjects.length > 1 ? [["all","Semua subjek"], ...subjects.map(s => [s,s])] : [], sj, "sj");
+    const pick = id => inGroup.filter(p => p.level === id && (sj === "all" || p.subject === sj));
+    out.innerHTML = g ? g.sections.map(sec => {
+      const blocks = sec.levels.map(id => [id, pick(id)]).filter(([id, its]) => its.length || sj === "all");
+      if (!blocks.length) return "";
+      const full = blocks.filter(([id, its]) => its.length), soon = blocks.filter(([id, its]) => !its.length).map(([id]) => (D.levels.find(x => x.id === id) || {name:id}).name);
+      const soonHtml = soon.length ? `<p class="soon-t"><b>Akan datang:</b> ${soon.map(esc).join(" · ")}. <a href="${wa(`Salam, saya berminat dengan permainan JoMain untuk ${soon.join(", ")}. Boleh maklumkan bila siap?`)}" target="_blank" rel="noopener">Maklumkan saya bila siap</a></p>` : "";
+      return `<section class="ksec"><h2 class="ksec-h">${esc(sec.name)}</h2>${sec.note ? `<p class="sub">${esc(sec.note)}</p>` : ""}${full.map(([id, its]) => levelBlock(id, its)).join("")}${soonHtml}</section>`;
+    }).join("") : "";
+    const u = new URL(location.href); u.searchParams.delete("tahap"); u.searchParams.set("kumpulan", gp); sj==="all"?u.searchParams.delete("subjek"):u.searchParams.set("subjek",sj);
     history.replaceState(null, "", u);
   }
   document.querySelector(".filters").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return;
-    if (b.dataset.k==="lv") lv = b.dataset.v; else sj = b.dataset.v; draw(); });
+    if (b.dataset.k==="gp") { gp = b.dataset.v; sj = "all"; } else sj = b.dataset.v; draw(); });
   draw();
 };
 
@@ -85,8 +104,8 @@ R.produk = () => {
   <div class="pdetail">
     <div class="phones">${p.img.map(s => `<div class="phone"><img src="${BASE}${s}" alt="Paparan ${esc(p.name)}"></div>`).join("")}</div>
     <div>${tags(p)}<h1>${esc(p.name)}</h1><p class="short">${esc(p.short)}</p>
-      <div class="buybox"><div class="row"><span class="price">RM${p.price}</span>${waBtn(p.wa, "Beli melalui WhatsApp")}</div>
-      <p class="alt">Sudah ada kod? <a href="${BASE}${p.game}">Buka permainan</a>.</p>
+      <div class="buybox">${isFree(p) ? `<div class="row">${priceHtml(p)}<a class="btn ink" href="${BASE}${p.game}">Main sekarang</a></div><p class="alt">Tiada kod atau pendaftaran diperlukan dalam tempoh percuma.</p>` : `<div class="row">${priceHtml(p)}${waBtn(p.wa, p.price != null ? "Beli melalui WhatsApp" : "Tanya melalui WhatsApp")}</div>
+      <p class="alt">Sudah ada kod? <a href="${BASE}${p.game}">Buka permainan</a>.</p>`}
       ${pass ? `<p class="alt">Atau dapatkan semua permainan ${passLevels(pass).map(l => esc(levelName(l))).join(" dan ")} dengan <a href="${BASE}pakej.html">${esc(pass.name)}, dari RM${pass.founderPrice||pass.price}</a>.</p>` : ""}</div>
       <h3>Apa yang ada di dalamnya</h3><ul class="feat">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
       <p>${esc(p.desc)}</p>
@@ -96,7 +115,7 @@ R.produk = () => {
 };
 
 function passBlock(pass){
-  const lv = passLevels(pass), items = D.products.filter(p => lv.includes(p.level)), total = items.reduce((s,p) => s + p.price, 0);
+  const lv = passLevels(pass), items = D.products.filter(p => lv.includes(p.level)), total = items.reduce((s,p) => s + (p.price||0), 0);
   const now = pass.founderPrice || pass.price;
   const lists = lv.map(l => { const its = items.filter(p => p.level === l); return its.length ? `<p style="margin:12px 0 4px"><b>${esc(levelName(l))}</b></p><ul>${its.map(p => `<li>${esc(p.name)}</li>`).join("")}</ul>` : ""; }).join("");
   return `<div class="pass"><div><h2>${esc(pass.name)}</h2>

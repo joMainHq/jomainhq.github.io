@@ -13,7 +13,26 @@ window.CK = {
   levels: [
     { id: "k2027", name: "Tahun 1 · Kurikulum 2027", note: "Silibus baharu untuk murid Tahun 1 mulai 2027: literasi, numerasi dan pembentukan karakter." },
     { id: "tahun1", name: "Tahun 1 · KSSR", note: "Silibus KSSR semasa, mengikut buku teks Tahun 1 sedia ada." },
-    { id: "prasekolah", name: "Prasekolah", note: "Persediaan sebelum masuk Tahun 1." }
+    { id: "prasekolah", name: "Prasekolah", note: "Persediaan sebelum masuk Tahun 1." },
+    { id: "tahun2", name: "Tahun 2" }, { id: "tahun3", name: "Tahun 3" }, { id: "tahun4", name: "Tahun 4" },
+    { id: "tahun5", name: "Tahun 5" }, { id: "tahun6", name: "Tahun 6" },
+    { id: "mpm4", name: "Matriks Pembelajaran Tahun 4", note: "Pentaksiran kebangsaan Tahun 4 oleh Lembaga Peperiksaan: Bahasa Melayu, Bahasa Inggeris, Matematik dan Sains." },
+    { id: "ting1", name: "Tingkatan 1" }, { id: "ting2", name: "Tingkatan 2" }, { id: "ting3", name: "Tingkatan 3" },
+    { id: "ting4", name: "Tingkatan 4" }, { id: "ting5", name: "Tingkatan 5" },
+    { id: "mpmt3", name: "Matriks Pembelajaran Tingkatan 3", note: "Pentaksiran kebangsaan Tingkatan 3, bermula 2027." },
+    { id: "spm", name: "SPM", note: "Sijil Pelajaran Malaysia, peperiksaan utama Tingkatan 5." }
+  ],
+
+  // Susunan Kedai: kumpulan sekolah, kemudian bahagian ulang kaji dan peperiksaan.
+  groups: [
+    { id: "rendah", name: "Sekolah Rendah", sections: [
+      { name: "Ulang kaji ikut tahun", note: "Asas setiap tahun persekolahan, ikut buku teks.", levels: ["k2027", "tahun1", "tahun2", "tahun3", "tahun4", "tahun5", "tahun6"] },
+      { name: "Peperiksaan", levels: ["mpm4"] } ] },
+    { id: "menengah", name: "Sekolah Menengah", sections: [
+      { name: "Ulang kaji ikut tingkatan", note: "Asas setiap tingkatan, ikut buku teks KSSM.", levels: ["ting1", "ting2", "ting3", "ting4", "ting5"] },
+      { name: "Peperiksaan", levels: ["mpmt3", "spm"] } ] },
+    { id: "prasekolah", name: "Prasekolah", sections: [
+      { name: "Persediaan Tahun 1", levels: ["prasekolah"] } ] }
   ],
 
   products: [
@@ -231,6 +250,50 @@ window.CK = {
         "Kenal bentuk dan warna"
       ],
       wa: "Salam, saya nak beli JoMain Prasekolah (RM19)."
+    },
+    {
+      id: "spm-matematik-k2",
+      name: "Penyelamat Markah: SPM Matematik Kertas 2",
+      subject: "Matematik",
+      level: "spm",
+      type: "Permainan ulang kaji",
+      price: null,
+      freeUntil: "2027-01-13T16:00:00Z",
+      freeLabel: "PERCUMA hingga 13 Jan",
+      isNew: true,
+      game: "games/spm-matematik-k2.html",
+      img: ["assets/img/spm-mat-1.webp", "assets/img/spm-mat-2.webp"],
+      short: "Lima permainan pendek untuk tabiat yang selalu menghilangkan markah dalam Matematik Kertas 2.",
+      desc: "Untuk calon SPM. Setiap permainan melatih satu tabiat: menulis jawapan akhir, memplot graf, mencari parameter graf trigonometri, memberi sebab dan membundarkan jawapan. Soalan asli gaya SPM, bukan soalan sebenar SPM. Percuma untuk semua calon yang menduduki semula kertas ini sehingga 13 Jan 2027.",
+      features: [
+        "5 permainan pendek, 6 soalan setiap pusingan",
+        "Bahasa Melayu dengan pilihan English",
+        "Sehingga 5 nama pada satu telefon, dengan papan markah",
+        "Cabar kawan dengan menghantar markah di WhatsApp"
+      ],
+      wa: "Salam, saya nak tanya tentang JoMain SPM Matematik Kertas 2 (Penyelamat Markah)."
+    },
+    {
+      id: "spm-sejarah-k1",
+      name: "Penyelamat Markah: SPM Sejarah Kertas 1",
+      subject: "Sejarah",
+      level: "spm",
+      type: "Permainan ulang kaji",
+      price: null,
+      freeUntil: "2027-01-13T16:00:00Z",
+      freeLabel: "PERCUMA hingga 13 Jan",
+      isNew: true,
+      game: "games/spm-sejarah-k1.html",
+      img: ["assets/img/spm-sej-1.webp", "assets/img/spm-sej-2.webp"],
+      short: "202 soalan Sejarah Kertas 1 yang disemak dengan buku teks KSSM Tingkatan 4 dan 5.",
+      desc: "Untuk calon SPM. Lima permainan: Fakta atau Teka, Garis Masa, Gabungan I–IV, Siapa Saya dan Pecut 90 Saat. Pilih bab atau main semua bab. Soalan asli gaya SPM, bukan soalan sebenar SPM. Percuma untuk semua calon yang menduduki semula kertas ini sehingga 13 Jan 2027.",
+      features: [
+        "202 soalan, 20 bab Tingkatan 4 dan 5",
+        "Penjelasan selepas setiap jawapan",
+        "Sehingga 5 nama pada satu telefon, dengan papan markah",
+        "Cabar kawan dengan menghantar markah di WhatsApp"
+      ],
+      wa: "Salam, saya nak tanya tentang JoMain SPM Sejarah Kertas 1 (Penyelamat Markah)."
     }
   ],
 
