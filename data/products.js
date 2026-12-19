@@ -294,6 +294,50 @@ window.CK = {
         "Cabar kawan dengan menghantar markah di WhatsApp"
       ],
       wa: "Salam, saya nak tanya tentang JoMain SPM Sejarah Kertas 1 (Penyelamat Markah)."
+    },
+    {
+      id: "spm-fizik-k1",
+      name: "Penyelamat Markah: SPM Fizik Kertas 1",
+      subject: "Fizik",
+      level: "spm",
+      type: "Permainan ulang kaji",
+      price: null,
+      freeUntil: "2027-01-13T16:00:00Z",
+      freeLabel: "PERCUMA hingga 13 Jan",
+      isNew: true,
+      game: "games/spm-fizik-k1.html",
+      img: ["assets/img/spm-fiz-1.webp", "assets/img/spm-fiz-2.webp"],
+      short: "156 soalan Fizik Kertas 1: setiap pengiraan disemak dengan kod, setiap konsep dengan buku teks KSSM.",
+      desc: "Untuk calon SPM aliran sains. Lima permainan: Kira Tepat, Konsep Kunci, Jika Digandakan, Unit dan Kuantiti, dan Pecut 90 Saat. Pilihan salah dalam Kira Tepat menerangkan kesilapan yang biasa berlaku. Pilih bab atau main semua bab. Soalan asli gaya SPM, bukan soalan sebenar SPM. Percuma untuk semua calon sehingga 13 Jan 2027.",
+      features: [
+        "156 soalan, 13 bab Tingkatan 4 dan 5",
+        "Penjelasan kesilapan bagi setiap pilihan salah dalam pengiraan",
+        "Sehingga 5 nama pada satu telefon, dengan papan markah",
+        "Cabar kawan dengan menghantar markah di WhatsApp"
+      ],
+      wa: "Salam, saya nak tanya tentang JoMain SPM Fizik Kertas 1 (Penyelamat Markah)."
+    },
+    {
+      id: "spm-biologi-k1",
+      name: "Penyelamat Markah: SPM Biologi Kertas 1",
+      subject: "Biologi",
+      level: "spm",
+      type: "Permainan ulang kaji",
+      price: null,
+      freeUntil: "2027-01-19T16:00:00Z",
+      freeLabel: "PERCUMA hingga 19 Jan",
+      isNew: true,
+      game: "games/spm-biologi-k1.html",
+      img: ["assets/img/spm-bio-1.webp", "assets/img/spm-bio-2.webp"],
+      short: "169 soalan Biologi Kertas 1 meliputi 28 bab, setiap fakta disemak dengan buku teks KSSM.",
+      desc: "Untuk calon SPM aliran sains. Lima permainan: Konsep Kunci, Urutan Proses, Gabungan I–IV, Apakah Saya? dan Pecut 90 Saat. Pilih bab atau main semua bab. Soalan asli gaya SPM, bukan soalan sebenar SPM. Percuma untuk semua calon sehingga 19 Jan 2027, sehari selepas kertas Biologi.",
+      features: [
+        "169 soalan, 28 bab Tingkatan 4 dan 5",
+        "Susun langkah proses seperti mitosis, pembekuan darah dan fagositosis",
+        "Sehingga 5 nama pada satu telefon, dengan papan markah",
+        "Cabar kawan dengan menghantar markah di WhatsApp"
+      ],
+      wa: "Salam, saya nak tanya tentang JoMain SPM Biologi Kertas 1 (Penyelamat Markah)."
     }
   ],
 
