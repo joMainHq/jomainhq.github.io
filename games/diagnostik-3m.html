@@ -40,6 +40,8 @@
 .recs a{color:var(--ink);font-weight:700}
 .grp-h{font-size:16px;color:var(--ink-soft);margin:16px 0 8px;font-weight:600}
 </style>
+<!-- Cloudflare Web Analytics (tidak dikira untuk pemilik) -->
+<script>(function(){try{var q=location.search;if(/[?&]saya=1\b/.test(q)){localStorage.setItem("jm-owner","1");alert("Peranti ini tidak akan dikira dalam statistik JoMain.");}if(/[?&]saya=0\b/.test(q)){localStorage.removeItem("jm-owner");}if(localStorage.getItem("jm-owner")==="1")return;}catch(e){}var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token": "8bb16f8b55ca4e7fabb2da018b9d0c80"}');document.head.appendChild(s);})();</script>
 </head>
 <body>
 <a class="ck-back" href="../index.html">Laman utama JoMain</a>
@@ -270,6 +272,10 @@ function report(e, prev){
     <div class="recs"><h3>${weak.length?"💡 Cadangan untuk dua minggu ini":"🎉 Tahniah!"}</h3>
       ${weak.length?`<ul>${weak.map(sk=>`<li>${ADV[sk.id]}</li>`).join("")}</ul>`:`<p style="margin:0">${who} sudah menguasai semua kemahiran asas 3M dalam ujian ini. Teruskan dengan <a href="kedai-suku-kata.html">Kedai Suku Kata, Tahap 4</a> dan <a href="pasar-malam.html">Pasar Malam, Tahap 5</a>.</p>`}
       <p style="margin:10px 0 0;color:var(--ink-soft);font-size:15px">Ulang ujian ini selepas 2 hingga 4 minggu untuk melihat kemajuan. Kedai Suku Kata dan Pasar Malam akan menandakan tahap yang disyorkan secara automatik.</p></div>
+    <div class="recs noprint" style="text-align:center"><h3>Nak semua permainan Tahun 1?</h3>
+      <p style="margin:0 0 12px;line-height:1.45"><b>Pas Tahun 1: RM49</b> (harga pengasas, 30 pembeli pertama). 10 permainan Tahun 1, termasuk Kurikulum 2027. Sah hingga 31 Disember 2027.</p>
+      <a class="next" href="https://wa.me/601163927569?text=${encodeURIComponent("Salam, saya nak beli Pas Tahun 1 harga pengasas (RM49).")}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--paper);text-align:center;margin:0">Beli Pas Tahun 1, RM49</a>
+      <p style="margin:14px 0 4px"><a href="https://wa.me/601163927569?text=${encodeURIComponent("Salam, anak saya dah buat Ujian 3M. Boleh cadangkan permainan yang sesuai?")}" target="_blank" rel="noopener">Tanya dulu di WhatsApp</a></p></div>
     <div class="row noprint"><button class="next" data-act="print" style="margin:0">🖨️ Cetak / simpan PDF</button>
       <button class="ghost" data-act="begin-again" style="font-size:18px;padding:12px 22px">Ulang ujian</button></div>
   </div>`;
