@@ -177,5 +177,50 @@ function demo(){
 /* Fill any [data-wa] buttons written directly in page HTML */
 document.querySelectorAll("[data-wa]").forEach(el => { el.outerHTML = waBtn(el.dataset.wa, el.textContent.trim(), el.dataset.cls || ""); });
 
+/* ---------- demo percuma & halaman tempahan ---------- */
+const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(2);
+const refCode = () => (window.jmRef && window.jmRef()) || "";
+const DEMO_IDS = ["suku-kata","matematik","sains","english","arked","prasekolah"]; // permainan yang menyokong ?demo=1
+R.demo = () => {
+  const list = DEMO_IDS.map(prod).filter(Boolean);
+  $("#demos").innerHTML = list.map(p => `<article class="pcard"><a class="shot" href="${BASE}${p.game}?demo=1" tabindex="-1" aria-hidden="true"><img src="${BASE}${p.img[0]}" alt="" loading="lazy"></a>
+    <div class="body">${tags(p)}<h3>${esc(p.name)}</h3><p>${esc(p.short)}</p>
+    <div class="foot"><a class="btn ink small" href="${BASE}${p.game}?demo=1">Cuba percuma</a><a class="btn ghost small" href="${link(p)}">RM${fmt(p.price)}</a></div></div></article>`).join("");
+};
+
+R.bayar = () => {
+  const items = [
+    ...D.passes.map(x => ({id:x.id, name:x.name, price:x.founderPrice||x.price, kind:"pas", levels:passLevels(x), note:"Semua permainan "+passLevels(x).map(levelName).join(" dan ")})),
+    ...(D.bundles||[]).map(x => ({id:x.id, name:x.name, price:x.price, kind:"pakej", note:x.items.map(i => (prod(i)||{}).name).join(" + ")})),
+    ...D.products.filter(x => x.price != null && !isFree(x)).map(x => ({id:x.id, name:x.name, price:x.price, kind:"game", level:x.level, note:x.subject+", "+levelName(x.level)}))];
+  const qs = new URLSearchParams(location.search), pre = (qs.get("item")||qs.get("id")||"").split(",");
+  const sel = new Set(items.filter(i => pre.includes(i.id)).map(i => i.id));
+  let oid = ""; try{ oid = sessionStorage.getItem("jm-oid")||""; }catch(e){}
+  if (!oid){ const d=new Date(), p=n=>String(n).padStart(2,"0"); oid = "JM"+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+"-"+Math.random().toString(36).slice(2,6).toUpperCase(); try{ sessionStorage.setItem("jm-oid",oid); }catch(e){} }
+  const box = $("#order");
+  const covered = i => i.kind==="game" && [...sel].some(id => { const x=items.find(y=>y.id===id); return x && x.kind==="pas" && x.levels.includes(i.level); });
+  const chosen = () => items.filter(i => sel.has(i.id));
+  const sum = () => chosen().reduce((s,i)=>s+i.price,0);
+  function draw(){
+    [...sel].forEach(id => { const i=items.find(y=>y.id===id); if (i && covered(i)) sel.delete(id); });
+    box.querySelector("#olist").innerHTML = items.map(i => { const c=covered(i); return `<label class="oitem ${sel.has(i.id)?"on":""} ${c?"off":""}"><input type="checkbox" data-id="${esc(i.id)}" ${sel.has(i.id)?"checked":""} ${c?"disabled":""}>
+      <span class="oname"><b>${esc(i.name)}</b><small>${c?"Sudah termasuk dalam pas":esc(i.note)}</small></span><span class="oprice">RM${fmt(i.price)}</span></label>`; }).join("");
+    box.querySelector("#osum").innerHTML = chosen().length ? chosen().map(i=>`<div class="srow"><span>${esc(i.name)}</span><span>RM${fmt(i.price)}</span></div>`).join("")+`<div class="srow tot"><span>Jumlah</span><span>RM${sum().toFixed(2)}</span></div>` : `<p class="muted">Belum ada produk dipilih.</p>`;
+    box.querySelectorAll(".amt").forEach(e => e.textContent = chosen().length ? "RM"+sum().toFixed(2) : "");
+  }
+  box.addEventListener("change", e => { const c=e.target.closest("input[data-id]"); if(!c) return; c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id); draw(); });
+  box.querySelector("#oid").textContent = oid;
+  const r = box.querySelector("#oref"); if (r){ r.hidden = !refCode(); r.querySelector("b").textContent = refCode(); }
+  box.querySelector("#osend").addEventListener("click", () => {
+    const name=$("#oname").value.trim(), phone=$("#ophone").value.trim(), email=$("#oemail").value.trim(), err=$("#oerr");
+    if (!chosen().length) return err.textContent="Sila pilih sekurang-kurangnya satu produk.";
+    if (!name || phone.replace(/\D/g,"").length<9) return err.textContent="Sila isi nama dan nombor telefon yang betul.";
+    err.textContent="";
+    const msg = `Salam JoMain, saya dah bayar 😊\n\nNo. pesanan: ${oid}\nNama: ${name}\nTelefon: ${phone}${email?"\nEmel: "+email:""}\n\nProduk:\n${chosen().map(i=>"• "+i.name+" (RM"+fmt(i.price)+")").join("\n")}\n\nJumlah dibayar: RM${sum().toFixed(2)}\n\nResit pembayaran saya lampirkan.${refCode()?`\n\nRujukan: ${refCode()}`:""}`;
+    window.open(wa(msg), "_blank");
+  });
+  draw();
+};
+
 if (R[PAGE]) R[PAGE]();
 })();

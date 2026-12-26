@@ -70,7 +70,7 @@ window.K27 = (function(){
         <input id="key" class="key" placeholder="${esc(cfg.placeholder)}" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <button class="next" id="unlock">Buka permainan</button>
         <div class="err" id="err" aria-live="polite"></div>
-        <p class="hint">Tiada kod? <a href="https://wa.me/60148798352?text=${encodeURIComponent(cfg.wa)}" target="_blank" rel="noopener">WhatsApp untuk beli</a>.</p>
+        <p class="hint">Tiada kod? <a href="https://wa.me/601163927569?text=${encodeURIComponent(cfg.wa)}" target="_blank" rel="noopener">WhatsApp untuk beli</a>.</p>
       </div>`;
     const inp = document.getElementById("key"), err = document.getElementById("err"), btn = document.getElementById("unlock");
     async function go(){
